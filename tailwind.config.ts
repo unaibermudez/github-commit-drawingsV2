@@ -19,6 +19,19 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        
+        /* GitHub Header Colors */
+        "header-bg": "hsl(var(--header-bg))",
+        "header-foreground": "hsl(var(--header-foreground))",
+        "header-border": "hsl(var(--header-border))",
+        
+        /* GitHub Contribution Colors */
+        "contrib-empty": "hsl(var(--contrib-empty))",
+        "contrib-level-1": "hsl(var(--contrib-level-1))",
+        "contrib-level-2": "hsl(var(--contrib-level-2))",
+        "contrib-level-3": "hsl(var(--contrib-level-3))",
+        "contrib-level-4": "hsl(var(--contrib-level-4))",
+        
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -39,9 +52,13 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
         },
         card: {
           DEFAULT: "hsl(var(--card))",
