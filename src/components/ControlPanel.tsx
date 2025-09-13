@@ -1,13 +1,14 @@
 import { Button } from '@/components/ui/button';
-import { Shuffle, Square, CheckSquare } from 'lucide-react';
+import { Shuffle, Square, CheckSquare, Palette } from 'lucide-react';
 
 interface ControlPanelProps {
   onGenerateRandom: () => void;
   onClearGrid: () => void;
   onSelectAll: () => void;
+  onOpenPatternGallery: () => void;
 }
 
-export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll }: ControlPanelProps) {
+export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll, onOpenPatternGallery }: ControlPanelProps) {
   return (
     <div className="flex flex-wrap gap-3">
       <Button
@@ -35,6 +36,15 @@ export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll }: Con
       >
         <CheckSquare className="h-4 w-4" />
         <span>Select All</span>
+      </Button>
+      
+      <Button
+        onClick={onOpenPatternGallery}
+        variant="outline"
+        className="flex items-center space-x-2"
+      >
+        <Palette className="h-4 w-4" />
+        <span>Pattern Gallery</span>
       </Button>
     </div>
   );

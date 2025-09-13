@@ -5,6 +5,8 @@ import { YearSelector } from '@/components/YearSelector';
 import { ControlPanel } from '@/components/ControlPanel';
 import { ExportSection } from '@/components/ExportSection';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { PatternGallery } from '@/components/PatternGallery';
+import { RandomPatternDialog } from '@/components/RandomPatternDialog';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
@@ -16,6 +18,8 @@ const Index = () => {
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [contributions, setContributions] = useState<ContributionData>({});
+  const [isPatternGalleryOpen, setIsPatternGalleryOpen] = useState(false);
+  const [isRandomDialogOpen, setIsRandomDialogOpen] = useState(false);
 
   const handleContributionChange = useCallback((date: string, level: number) => {
     setContributions(prev => ({
@@ -24,30 +28,44 @@ const Index = () => {
     }));
   }, []);
 
-  const generateRandomPattern = useCallback(() => {
+  const generateRandomPattern = useCallback((intensity: 'few' | 'some' | 'many' = 'some') => {
     const newContributions: ContributionData = {};
     const startDate = new Date(selectedYear, 0, 1);
     const endDate = new Date(selectedYear, 11, 31);
     
+    // Set probability thresholds based on intensity
+    const intensityConfig = {
+      few: { active: 0.2, levels: [0.8, 0.92, 0.97, 0.99, 1.0] },
+      some: { active: 0.4, levels: [0.7, 0.85, 0.95, 0.99, 1.0] },
+      many: { active: 0.65, levels: [0.6, 0.78, 0.88, 0.95, 1.0] }
+    };
+    
+    const config = intensityConfig[intensity];
+    
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
       const dateString = d.toISOString().split('T')[0];
-      // Random pattern with decreasing probability for higher levels
       const random = Math.random();
-      if (random < 0.7) {
-        newContributions[dateString] = 0;
-      } else if (random < 0.85) {
-        newContributions[dateString] = 1;
-      } else if (random < 0.95) {
-        newContributions[dateString] = 2;
-      } else if (random < 0.99) {
-        newContributions[dateString] = 3;
-      } else {
-        newContributions[dateString] = 4;
+      
+      if (random < config.active) {
+        const levelRandom = Math.random();
+        if (levelRandom < config.levels[0]) {
+          newContributions[dateString] = 1;
+        } else if (levelRandom < config.levels[1]) {
+          newContributions[dateString] = 2;
+        } else if (levelRandom < config.levels[2]) {
+          newContributions[dateString] = 3;
+        } else {
+          newContributions[dateString] = 4;
+        }
       }
     }
     
     setContributions(newContributions);
   }, [selectedYear]);
+
+  const openRandomDialog = useCallback(() => {
+    setIsRandomDialogOpen(true);
+  }, []);
 
   const clearGrid = useCallback(() => {
     setContributions({});
@@ -65,6 +83,10 @@ const Index = () => {
     
     setContributions(newContributions);
   }, [selectedYear]);
+
+  const applyPattern = useCallback((pattern: ContributionData) => {
+    setContributions(pattern);
+  }, []);
 
   return (
     <ThemeProvider defaultTheme="light">
@@ -89,9 +111,10 @@ const Index = () => {
           <div className="flex justify-between items-center">
             <YearSelector selectedYear={selectedYear} onYearChange={setSelectedYear} />
             <ControlPanel
-              onGenerateRandom={generateRandomPattern}
+              onGenerateRandom={openRandomDialog}
               onClearGrid={clearGrid}
               onSelectAll={selectAll}
+              onOpenPatternGallery={() => setIsPatternGalleryOpen(true)}
             />
           </div>
 
@@ -117,6 +140,20 @@ const Index = () => {
           {/* Export Section */}
           <ExportSection contributions={contributions} year={selectedYear} />
         </main>
+        
+        {/* Dialogs */}
+        <PatternGallery
+          isOpen={isPatternGalleryOpen}
+          onOpenChange={setIsPatternGalleryOpen}
+          onSelectPattern={applyPattern}
+          year={selectedYear}
+        />
+        
+        <RandomPatternDialog
+          isOpen={isRandomDialogOpen}
+          onOpenChange={setIsRandomDialogOpen}
+          onGenerate={generateRandomPattern}
+        />
       </div>
     </ThemeProvider>
   );
