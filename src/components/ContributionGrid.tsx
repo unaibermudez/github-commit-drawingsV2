@@ -109,13 +109,16 @@ export function ContributionGrid({ year, contributions, onContributionChange }: 
     <div className="contribution-graph" onMouseUp={handleMouseUp}>
       {/* Month labels */}
       <div className="flex mb-2">
-        <div className="w-8"></div> {/* Space for day labels */}
-        <div className="flex-1 flex justify-between text-xs text-muted-foreground relative">
+        <div className="w-[30px]"></div> {/* Space for day labels - exact width */}
+        <div className="flex-1 relative h-4">
           {monthLabels.map((month, index) => (
             <div
               key={month.month}
-              className="absolute"
-              style={{ left: `${(month.weekIndex / 52) * 100}%` }}
+              className="absolute text-xs text-muted-foreground"
+              style={{ 
+                left: `${month.weekIndex * 16}px`, // 12px cell + 4px gap = 16px per week
+                transform: 'translateX(-50%)'
+              }}
             >
               {month.month}
             </div>
@@ -125,9 +128,9 @@ export function ContributionGrid({ year, contributions, onContributionChange }: 
 
       <div className="flex">
         {/* Day labels */}
-        <div className="flex flex-col text-xs text-muted-foreground pr-2">
+        <div className="flex flex-col text-xs text-muted-foreground w-[30px] pr-2">
           {DAYS.map((day, index) => (
-            <div key={day} className="h-3 mb-1 flex items-center">
+            <div key={day} className="h-3 flex items-center justify-end" style={{ marginBottom: '4px' }}>
               {index % 2 === 1 ? day : ''}
             </div>
           ))}
