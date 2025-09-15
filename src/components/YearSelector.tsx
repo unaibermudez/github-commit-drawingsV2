@@ -7,7 +7,7 @@ interface YearSelectorProps {
 
 export function YearSelector({ selectedYear, onYearChange }: YearSelectorProps) {
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
+  const years = Array.from({ length: currentYear - 2010 + 1 }, (_, i) => currentYear - i);
 
   return (
     <div className="flex items-center space-x-2">
@@ -15,7 +15,7 @@ export function YearSelector({ selectedYear, onYearChange }: YearSelectorProps) 
         Year:
       </label>
       <Select value={selectedYear.toString()} onValueChange={(value) => onYearChange(parseInt(value))}>
-        <SelectTrigger className="w-[120px]">
+        <SelectTrigger className="w-[120px] bg-background">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

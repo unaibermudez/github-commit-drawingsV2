@@ -135,10 +135,14 @@ const Index = () => {
             </CardContent>
           </Card>
 
-          <Separator />
-
-          {/* Export Section */}
-          <ExportSection contributions={contributions} year={selectedYear} />
+          {/* Only show export section if there are contributions */}
+          {Object.keys(contributions).length > 0 && (
+            <>
+              <Separator />
+              {/* Export Section */}
+              <ExportSection contributions={contributions} year={selectedYear} />
+            </>
+          )}
         </main>
         
         {/* Dialogs */}
