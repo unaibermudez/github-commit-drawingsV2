@@ -18,7 +18,7 @@ export function YearSelector({ selectedYear, onYearChange }: YearSelectorProps) 
         <SelectTrigger className="w-[120px] bg-background">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="bg-background">
           {years.map((year) => (
             <SelectItem key={year} value={year.toString()}>
               {year}
