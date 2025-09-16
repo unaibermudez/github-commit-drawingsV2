@@ -124,7 +124,7 @@ export function ContributionGrid({
   }
 
   return (
-    <div className="contribution-graph d-flex" onMouseUp={handleMouseUp}>
+    <div className="contribution-graph d-flex overflow-x-auto" onMouseUp={handleMouseUp}>
       {/* Month labels */}
       <div className="flex mb-2 justify-center">
         <div className="w-[38px]"></div>{" "}
@@ -162,7 +162,7 @@ export function ContributionGrid({
         </div>
 
         {/* Contribution grid */}
-        <div className="flex gap-1 overflow-x-auto">
+        <div className="flex gap-1">
           {gridData.map((week, weekIndex) => (
             <div key={weekIndex} className="flex flex-col gap-1">
               {week.map((cell, dayIndex) => {
@@ -207,7 +207,7 @@ export function ContributionGrid({
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-end mt-4 text-xs text-muted-foreground">
+      <div className="flex items-center justify-start md:justify-end mt-4 text-xs text-muted-foreground">
         <span>Less</span>
         <div className="flex items-center gap-1 mx-2">
           {CONTRIBUTION_LEVELS.map((level, index) => {
