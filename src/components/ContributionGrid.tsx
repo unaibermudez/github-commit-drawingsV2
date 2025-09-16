@@ -207,9 +207,9 @@ export function ContributionGrid({
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-between mt-4 text-xs text-muted-foreground">
+      <div className="flex items-center justify-end mt-4 text-xs text-muted-foreground">
         <span>Less</span>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 mx-2">
           {CONTRIBUTION_LEVELS.map((level, index) => {
             const bgClass =
               index === 0
