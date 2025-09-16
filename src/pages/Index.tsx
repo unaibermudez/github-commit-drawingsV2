@@ -133,7 +133,10 @@ const Index = () => {
           <div className="flex justify-between items-center">
             <YearSelector
               selectedYear={selectedYear}
-              onYearChange={setSelectedYear}
+              onYearChange={(year) => {
+                setSelectedYear(year);
+                setContributions({});
+              }}
             />
             <ControlPanel
               onGenerateRandom={openRandomDialog}
