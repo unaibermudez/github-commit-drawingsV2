@@ -1,8 +1,8 @@
-import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useTranslation } from 'react-i18next';
 
 interface ContributionData {
   [key: string]: number;
@@ -30,7 +30,7 @@ const PATTERNS: Pattern[] = [
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
-      
+
       // Define smiley face coordinates (week, day) with levels
       const smileyCoords = [
         // Eyes
@@ -47,7 +47,7 @@ const PATTERNS: Pattern[] = [
         { week: 26, day: 5, level: 3 }, { week: 27, day: 5, level: 3 },
         { week: 28, day: 5, level: 3 }, { week: 29, day: 4, level: 3 },
       ];
-      
+
       smileyCoords.forEach(({ week, day, level }) => {
         const date = new Date(startDate);
         date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
@@ -55,7 +55,7 @@ const PATTERNS: Pattern[] = [
           pattern[date.toISOString().split('T')[0]] = level;
         }
       });
-      
+
       return pattern;
     }
   },
@@ -66,7 +66,7 @@ const PATTERNS: Pattern[] = [
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
-      
+
       const heartCoords = [
         // Top curves
         { week: 15, day: 1, level: 4 }, { week: 16, day: 0, level: 4 }, { week: 17, day: 1, level: 4 },
@@ -84,7 +84,7 @@ const PATTERNS: Pattern[] = [
         { week: 17, day: 5, level: 2 }, { week: 18, day: 5, level: 4 }, { week: 19, day: 5, level: 2 },
         { week: 18, day: 6, level: 3 },
       ];
-      
+
       heartCoords.forEach(({ week, day, level }) => {
         const date = new Date(startDate);
         date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
@@ -92,7 +92,7 @@ const PATTERNS: Pattern[] = [
           pattern[date.toISOString().split('T')[0]] = level;
         }
       });
-      
+
       return pattern;
     }
   },
@@ -103,7 +103,7 @@ const PATTERNS: Pattern[] = [
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
-      
+
       // Simplified "HELLO" pattern
       const helloCoords = [
         // H
@@ -112,17 +112,17 @@ const PATTERNS: Pattern[] = [
         { week: 5, day: 6, level: 4 }, { week: 6, day: 3, level: 4 }, { week: 7, day: 0, level: 4 },
         { week: 7, day: 1, level: 4 }, { week: 7, day: 2, level: 4 }, { week: 7, day: 3, level: 4 },
         { week: 7, day: 4, level: 4 }, { week: 7, day: 5, level: 4 }, { week: 7, day: 6, level: 4 },
-        
+
         // I
         { week: 9, day: 0, level: 4 }, { week: 9, day: 1, level: 4 }, { week: 9, day: 2, level: 4 },
         { week: 9, day: 3, level: 4 }, { week: 9, day: 4, level: 4 }, { week: 9, day: 5, level: 4 },
         { week: 9, day: 6, level: 4 },
-        
+
         // Exclamation
         { week: 11, day: 1, level: 4 }, { week: 11, day: 2, level: 4 }, { week: 11, day: 3, level: 4 },
         { week: 11, day: 4, level: 4 }, { week: 11, day: 6, level: 4 },
       ];
-      
+
       helloCoords.forEach(({ week, day, level }) => {
         const date = new Date(startDate);
         date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
@@ -130,7 +130,7 @@ const PATTERNS: Pattern[] = [
           pattern[date.toISOString().split('T')[0]] = level;
         }
       });
-      
+
       return pattern;
     }
   },
@@ -141,7 +141,7 @@ const PATTERNS: Pattern[] = [
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
-      
+
       // Generate mountain peaks across the year
       for (let week = 0; week < 52; week++) {
         const peakHeight = Math.sin(week * 0.3) * 3 + 3; // Varying heights
@@ -154,7 +154,7 @@ const PATTERNS: Pattern[] = [
           }
         }
       }
-      
+
       return pattern;
     }
   },
@@ -165,7 +165,7 @@ const PATTERNS: Pattern[] = [
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
-      
+
       for (let week = 0; week < 52; week++) {
         for (let day = 0; day < 7; day++) {
           if ((week + day) % 4 === 0) {
@@ -177,7 +177,7 @@ const PATTERNS: Pattern[] = [
           }
         }
       }
-      
+
       return pattern;
     }
   },
@@ -188,7 +188,7 @@ const PATTERNS: Pattern[] = [
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
-      
+
       for (let week = 0; week < 52; week++) {
         // Monday to Friday pattern
         for (let day = 1; day <= 5; day++) {
@@ -200,7 +200,7 @@ const PATTERNS: Pattern[] = [
           }
         }
       }
-      
+
       return pattern;
     }
   }
@@ -208,17 +208,18 @@ const PATTERNS: Pattern[] = [
 
 export function PatternGallery({ isOpen, onOpenChange, onSelectPattern, year }: PatternGalleryProps) {
   const categories = [...new Set(PATTERNS.map(p => p.category))];
+  const { t } = useTranslation();
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Pattern Gallery</DialogTitle>
+          <DialogTitle>{t('app.gallery.title')}</DialogTitle>
           <DialogDescription>
-            Choose from pre-made patterns to get started quickly
+            {t('app.gallery.description')}
           </DialogDescription>
         </DialogHeader>
-        
+
         <div className="space-y-6">
           {categories.map(category => (
             <div key={category}>
@@ -234,7 +235,7 @@ export function PatternGallery({ isOpen, onOpenChange, onSelectPattern, year }: 
                       <CardDescription>{pattern.description}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <Button 
+                      <Button
                         onClick={() => {
                           onSelectPattern(pattern.generator(year));
                           onOpenChange(false);
@@ -242,7 +243,7 @@ export function PatternGallery({ isOpen, onOpenChange, onSelectPattern, year }: 
                         className="w-full"
                         variant="outline"
                       >
-                        Apply Pattern
+                        {t('app.gallery.apply')}
                       </Button>
                     </CardContent>
                   </Card>

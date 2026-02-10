@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Shuffle, Square, CheckSquare, Palette, Menu } from 'lucide-react';
+import { CheckSquare, Menu, Palette, Shuffle, Square } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface ControlPanelProps {
   onGenerateRandom: () => void;
@@ -10,6 +11,8 @@ interface ControlPanelProps {
 }
 
 export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll, onOpenPatternGallery }: ControlPanelProps) {
+  const { t } = useTranslation();
+
   return (
     <>
       {/* Desktop view - show all buttons */}
@@ -20,34 +23,34 @@ export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll, onOpe
           className="flex items-center space-x-2"
         >
           <Shuffle className="h-4 w-4" />
-          <span>Generate Random Pattern</span>
+          <span>{t('app.controls.random')}</span>
         </Button>
-        
+
         <Button
           onClick={onClearGrid}
           variant="outline"
           className="flex items-center space-x-2"
         >
           <Square className="h-4 w-4" />
-          <span>Clear Grid</span>
+          <span>{t('app.controls.clear')}</span>
         </Button>
-        
+
         <Button
           onClick={onSelectAll}
           variant="outline"
           className="flex items-center space-x-2"
         >
           <CheckSquare className="h-4 w-4" />
-          <span>Select All</span>
+          <span>{t('app.controls.selectAll')}</span>
         </Button>
-        
+
         <Button
           onClick={onOpenPatternGallery}
           variant="outline"
           className="flex items-center space-x-2"
         >
           <Palette className="h-4 w-4" />
-          <span>Pattern Gallery</span>
+          <span>{t('app.controls.gallery')}</span>
         </Button>
       </div>
 
@@ -62,19 +65,19 @@ export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll, onOpe
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={onGenerateRandom}>
               <Shuffle className="mr-2 h-4 w-4" />
-              Generate Random Pattern
+              {t('app.controls.random')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onClearGrid}>
               <Square className="mr-2 h-4 w-4" />
-              Clear Grid
+              {t('app.controls.clear')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onSelectAll}>
               <CheckSquare className="mr-2 h-4 w-4" />
-              Select All
+              {t('app.controls.selectAll')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onOpenPatternGallery}>
               <Palette className="mr-2 h-4 w-4" />
-              Pattern Gallery
+              {t('app.controls.gallery')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -1,0 +1,59 @@
+{
+    "app": {
+        "title": "Diseñador de Gráficos de Contribución de GitHub",
+        "description": "Diseña tus propios patrones de contribución y genera scripts para crearlos en GitHub.",
+        "instructions": {
+            "title": "📝 Instrucciones:",
+            "step1": "Crea un <strong>repositorio vacío y privado</strong> en GitHub.",
+            "step2": "Se recomienda elegir un año en el que <strong>no tengas ningún commit</strong> para un resultado más limpio.",
+            "step3": "Genera el script y ejecútalo en tu terminal dentro del repositorio."
+        },
+        "educational": "<strong>📚 Propósito Educativo:</strong> Esta herramienta es para aprender sobre Git commits y el gráfico de contribuciones de GitHub. Úsalo con responsabilidad.",
+        "grid": {
+            "title": "Gráfico de Contribuciones para {{year}}",
+            "description": "Haz clic en las celdas para cambiar el nivel de contribución. Arrastra con el mouse presionado para llenar múltiples celdas."
+        },
+        "controls": {
+            "random": "Patrón Aleatorio",
+            "clear": "Limpiar Cuadrícula",
+            "selectAll": "Seleccionar Todo",
+            "gallery": "Galería de Patrones"
+        },
+        "export": {
+            "title": "Script de Generación",
+            "description": "Ejecuta este script en la raíz de tu repositorio git para generar los commits.",
+            "copy": "Copiar Script",
+            "download": "Descargar Script",
+            "copied": "¡Copiado!",
+            "repoUrl": "URL del Repositorio (SSH o HTTPS)",
+            "commitMessage": "Mensaje del Commit",
+            "summary": "Resumen de Contribuciones para {{year}}",
+            "activeDays": "Días activos: {{count}}",
+            "totalContributions": "Contribuciones totales: {{count}}",
+            "tabs": {
+                "bash": "Script Bash",
+                "powershell": "Script PowerShell"
+            }
+        },
+        "randomDialog": {
+            "title": "Generar Patrón Aleatorio",
+            "description": "Esto sobrescribirá tu cuadrícula actual. Elige la intensidad.",
+            "intensity": {
+                "few": "Pocos (Disperso)",
+                "some": "Algunos (Equilibrado)",
+                "many": "Muchos (Denso)"
+            },
+            "generate": "Generar"
+        },
+        "gallery": {
+            "title": "Galería de Patrones",
+            "description": "Elige entre patrones predefinidos para empezar rápidamente",
+            "select": "Seleccionar",
+            "apply": "Aplicar Patrón"
+        },
+        "common": {
+            "cancel": "Cancelar",
+            "apply": "Aplicar"
+        }
+    }
+}

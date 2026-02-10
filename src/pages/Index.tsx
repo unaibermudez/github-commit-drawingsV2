@@ -1,12 +1,10 @@
-import React, { useState, useCallback } from "react";
-import { Header } from "@/components/Header";
 import { ContributionGrid } from "@/components/ContributionGrid";
-import { YearSelector } from "@/components/YearSelector";
 import { ControlPanel } from "@/components/ControlPanel";
 import { ExportSection } from "@/components/ExportSection";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { Header } from "@/components/Header";
 import { PatternGallery } from "@/components/PatternGallery";
 import { RandomPatternDialog } from "@/components/RandomPatternDialog";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import {
   Card,
   CardContent,
@@ -15,12 +13,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { YearSelector } from "@/components/YearSelector";
+import { useCallback, useState } from "react";
+import { Trans, useTranslation } from 'react-i18next';
 
 interface ContributionData {
   [key: string]: number; // date string -> contribution level (0-4)
 }
 
 const Index = () => {
+  const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [contributions, setContributions] = useState<ContributionData>({});
@@ -45,9 +47,9 @@ const Index = () => {
 
       // Set probability thresholds based on intensity
       const intensityConfig = {
-        few: { active: 0.2, levels: [0.8, 0.92, 0.97, 0.99, 1.0] },
-        some: { active: 0.4, levels: [0.7, 0.85, 0.95, 0.99, 1.0] },
-        many: { active: 0.65, levels: [0.6, 0.78, 0.88, 0.95, 1.0] },
+        few: { active: 0.2, levels: [0.8, 0.92, 0.97, 0.99, 1] },
+        some: { active: 0.4, levels: [0.7, 0.85, 0.95, 0.99, 1] },
+        many: { active: 0.65, levels: [0.6, 0.78, 0.88, 0.95, 1] },
       };
 
       const config = intensityConfig[intensity];
@@ -109,7 +111,7 @@ const Index = () => {
   }, []);
 
   return (
-    <ThemeProvider defaultTheme="light">
+    <ThemeProvider defaultTheme="dark">
       <div className="min-h-screen bg-background">
         <Header />
 
@@ -117,14 +119,25 @@ const Index = () => {
           {/* Instructions */}
           <Card>
             <CardHeader>
-              <CardTitle>GitHub Contribution Graph Designer</CardTitle>
+              <CardTitle>{t('app.title')}</CardTitle>
               <CardDescription>
-                Design your own contribution patterns and generate scripts to
-                create them on GitHub.
+                {t('app.description')}
                 <br />
-                <strong>📚 Educational Purpose:</strong> This tool is for
-                learning about Git commits and GitHub's contribution graph.
-                Please use responsibly and don't fake your actual contributions.
+                <br />
+                <strong>{t('app.instructions.title')}</strong>
+                <ul className="list-disc list-inside mt-2 space-y-1 text-left">
+                  <li>
+                    <Trans i18nKey="app.instructions.step1" components={{ strong: <strong /> }} />
+                  </li>
+                  <li>
+                    <Trans i18nKey="app.instructions.step2" components={{ strong: <strong /> }} />
+                  </li>
+                  <li>
+                    {t('app.instructions.step3')}
+                  </li>
+                </ul>
+                <br />
+                <Trans i18nKey="app.educational" components={{ strong: <strong /> }} />
               </CardDescription>
             </CardHeader>
           </Card>
@@ -149,10 +162,9 @@ const Index = () => {
           {/* Contribution Grid */}
           <Card>
             <CardHeader>
-              <CardTitle>Contribution Graph for {selectedYear}</CardTitle>
+              <CardTitle>{t('app.grid.title', { year: selectedYear })}</CardTitle>
               <CardDescription>
-                Click cells to cycle through contribution levels. Drag with
-                mouse pressed to fill multiple cells.
+                {t('app.grid.description')}
               </CardDescription>
             </CardHeader>
             <CardContent>

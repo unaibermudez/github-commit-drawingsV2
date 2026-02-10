@@ -1,9 +1,4 @@
-import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Card,
   CardContent,
@@ -11,8 +6,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Download, Copy, Code } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { Code, Copy, Download } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface ContributionData {
   [key: string]: number;
@@ -27,6 +28,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
   const [repoUrl, setRepoUrl] = useState<string | null>(null);
   const [commitMessage, setCommitMessage] = useState("fun commit");
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const generateBashScript = () => {
     const dates = Object.entries(contributions)
@@ -47,9 +49,8 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
     script += `# Create commits for each contribution day\n`;
     dates.forEach(([date, level]) => {
       for (let i = 0; i < level; i++) {
-        script += `echo "${commitMessage} - ${date} (${
-          i + 1
-        }/${level})" >> contribution.txt\n`;
+        script += `echo "${commitMessage} - ${date} (${i + 1
+          }/${level})" >> contribution.txt\n`;
         script += `git add contribution.txt\n`;
         script += `GIT_AUTHOR_DATE="${date}T12:00:00" GIT_COMMITTER_DATE="${date}T12:00:00" git commit -m "${commitMessage}"\n`;
       }
@@ -80,9 +81,8 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
     script += `# Create commits for each contribution day\n`;
     dates.forEach(([date, level]) => {
       for (let i = 0; i < level; i++) {
-        script += `"${commitMessage} - ${date} (${
-          i + 1
-        }/${level})" | Out-File -Append contribution.txt\n`;
+        script += `"${commitMessage} - ${date} (${i + 1
+          }/${level})" | Out-File -Append contribution.txt\n`;
         script += `git add contribution.txt\n`;
         script += `$env:GIT_AUTHOR_DATE="${date}T12:00:00"; $env:GIT_COMMITTER_DATE="${date}T12:00:00"; git commit -m "${commitMessage}"\n`;
       }
@@ -99,7 +99,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
     try {
       await navigator.clipboard.writeText(text);
       toast({
-        title: "Copied to clipboard",
+        title: t('app.export.copied'),
         description: `${type} script copied successfully!`,
       });
     } catch (error) {
@@ -141,10 +141,10 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Code className="h-5 w-5" />
-          <span>Export Contribution Scripts</span>
+          <span>{t('app.export.title')}</span>
         </CardTitle>
         <CardDescription>
-          Generate scripts to create commits matching your contribution pattern.
+          {t('app.export.description')}
           <br />
           <strong>
             ⚠️ This tool is for fun and educational purposes only. Do not use it
@@ -156,7 +156,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
       <CardContent className="space-y-6">
         {/* Repository URL Input */}
         <div className="space-y-2">
-          <Label htmlFor="repo-url">Repository URL (SSH or HTTPS)</Label>
+          <Label htmlFor="repo-url">{t('app.export.repoUrl')}</Label>
           <Input
             id="repo-url"
             placeholder="https://github.com/username/repository.git"
@@ -167,7 +167,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
 
         {/* Commit Message Input */}
         <div className="space-y-2">
-          <Label htmlFor="commit-message">Commit Message</Label>
+          <Label htmlFor="commit-message">{t('app.export.commitMessage')}</Label>
           <Input
             id="commit-message"
             placeholder="fun commit"
@@ -178,18 +178,18 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
 
         {/* Contribution Summary */}
         <div className="p-4 bg-muted rounded-lg">
-          <h4 className="font-medium mb-2">Contribution Summary for {year}</h4>
+          <h4 className="font-medium mb-2">{t('app.export.summary', { year })}</h4>
           <div className="text-sm text-muted-foreground space-y-1">
-            <p>Active days: {activeDays}</p>
-            <p>Total contributions: {contributionCount}</p>
+            <p>{t('app.export.activeDays', { count: activeDays })}</p>
+            <p>{t('app.export.totalContributions', { count: contributionCount })}</p>
           </div>
         </div>
 
         {/* Script Tabs */}
         <Tabs defaultValue="bash" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="bash">Bash Script</TabsTrigger>
-            <TabsTrigger value="powershell">PowerShell Script</TabsTrigger>
+            <TabsTrigger value="bash">{t('app.export.tabs.bash')}</TabsTrigger>
+            <TabsTrigger value="powershell">{t('app.export.tabs.powershell')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="bash" className="space-y-4">
@@ -205,7 +205,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
                 className="flex items-center space-x-2"
               >
                 <Copy className="h-4 w-4" />
-                <span>Copy</span>
+                <span>{t('app.export.copy')}</span>
               </Button>
               <Button
                 onClick={() =>
@@ -218,7 +218,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
                 className="flex items-center space-x-2"
               >
                 <Download className="h-4 w-4" />
-                <span>Download</span>
+                <span>{t('app.export.download')}</span>
               </Button>
             </div>
           </TabsContent>
@@ -239,7 +239,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
                 disabled={repoUrl === null}
               >
                 <Copy className="h-4 w-4" />
-                <span>Copy</span>
+                <span>{t('app.export.copy')}</span>
               </Button>
               <Button
                 onClick={() =>
@@ -253,7 +253,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
                 disabled={repoUrl === null}
               >
                 <Download className="h-4 w-4" />
-                <span>Download</span>
+                <span>{t('app.export.download')}</span>
               </Button>
             </div>
           </TabsContent>

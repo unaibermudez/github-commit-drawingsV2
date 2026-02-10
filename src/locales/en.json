@@ -1,0 +1,59 @@
+{
+    "app": {
+        "title": "GitHub Contribution Graph Designer",
+        "description": "Design your own contribution patterns and generate scripts to create them on GitHub.",
+        "instructions": {
+            "title": "📝 Instructions:",
+            "step1": "Create an <strong>empty private repository</strong> on GitHub.",
+            "step2": "It is recommended to choose a year where you have <strong>no commits</strong> for a cleaner result.",
+            "step3": "Generate the script and run it in your terminal inside the repository."
+        },
+        "educational": "<strong>📚 Educational Purpose:</strong> This tool is for learning about Git commits and GitHub's contribution graph. Please use responsibly.",
+        "grid": {
+            "title": "Contribution Graph for {{year}}",
+            "description": "Click cells to cycle through contribution levels. Drag with mouse pressed to fill multiple cells."
+        },
+        "controls": {
+            "random": "Random Pattern",
+            "clear": "Clear Grid",
+            "selectAll": "Select All",
+            "gallery": "Pattern Gallery"
+        },
+        "export": {
+            "title": "Generation Script",
+            "description": "Run this script in the root of your git repository to generate the commits.",
+            "copy": "Copy Script",
+            "download": "Download Script",
+            "copied": "Copied!",
+            "repoUrl": "Repository URL (SSH or HTTPS)",
+            "commitMessage": "Commit Message",
+            "summary": "Contribution Summary for {{year}}",
+            "activeDays": "Active days: {{count}}",
+            "totalContributions": "Total contributions: {{count}}",
+            "tabs": {
+                "bash": "Bash Script",
+                "powershell": "PowerShell Script"
+            }
+        },
+        "randomDialog": {
+            "title": "Generate Random Pattern",
+            "description": "This will overwrite your current grid. Choose intensity.",
+            "intensity": {
+                "few": "Few (Sparse)",
+                "some": "Some (Balanced)",
+                "many": "Many (Dense)"
+            },
+            "generate": "Generate"
+        },
+        "gallery": {
+            "title": "Pattern Gallery",
+            "description": "Choose from pre-made patterns to get started quickly",
+            "select": "Select",
+            "apply": "Apply Pattern"
+        },
+        "common": {
+            "cancel": "Cancel",
+            "apply": "Apply"
+        }
+    }
+}

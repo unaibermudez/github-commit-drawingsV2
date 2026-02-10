@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
+import { useCallback, useState } from "react";
 
 interface ContributionData {
   [key: string]: number; // date string -> contribution level (0-4)
@@ -60,7 +60,10 @@ export function ContributionGrid({
         const currentDate = new Date(year, 0, 1 + dayOffset);
 
         if (currentDate >= startDate && currentDate <= endDate) {
-          const dateString = currentDate.toISOString().split("T")[0];
+          const year = currentDate.getFullYear();
+          const month = String(currentDate.getMonth() + 1).padStart(2, "0");
+          const day = String(currentDate.getDate()).padStart(2, "0");
+          const dateString = `${year}-${month}-${day}`;
           weekData.push({ date: currentDate, dateString });
         } else {
           weekData.push({ date: null, dateString: "" });
@@ -75,13 +78,7 @@ export function ContributionGrid({
 
   const gridData = generateGridData();
 
-  const handleCellClick = (dateString: string) => {
-    if (!dateString) return;
 
-    const currentLevel = contributions[dateString] || 0;
-    const nextLevel = (currentLevel + 1) % 5;
-    onContributionChange(dateString, nextLevel);
-  };
 
   const handleMouseDown = (dateString: string) => {
     if (!dateString) return;
@@ -112,7 +109,7 @@ export function ContributionGrid({
     const weekIndex =
       Math.floor(
         (monthStart.getTime() - new Date(year, 0, 1).getTime()) /
-          (7 * 24 * 60 * 60 * 1000)
+        (7 * 24 * 60 * 60 * 1000)
       ) + Math.ceil(monthStartDay / 7);
 
     if (weekIndex < 53) {
@@ -132,13 +129,13 @@ export function ContributionGrid({
         <div className="flex-1 relative h-5">
           {monthLabels.map((month, index) => (
             <div
-              key={month.month}
+              key={`${month.month}-${index}`}
               className="absolute text-xs text-muted-foreground"
               style={{
-                left: `${month.weekIndex * 20}px`, // 16px cell + 4px gap = 20px per week
-                transform: "translateX(-50%)",
-                minWidth: "24px",
-                textAlign: "center",
+                left: `${month.weekIndex * 24}px`,
+                // transform: "translateX(-50%)", // Removed to align with start of column
+                // minWidth: "24px",
+                // textAlign: "center",
               }}
             >
               {month.month}
@@ -175,12 +172,12 @@ export function ContributionGrid({
                   ? level === 0
                     ? "bg-contrib-empty"
                     : level === 1
-                    ? "bg-contrib-level-1"
-                    : level === 2
-                    ? "bg-contrib-level-2"
-                    : level === 3
-                    ? "bg-contrib-level-3"
-                    : "bg-contrib-level-4"
+                      ? "bg-contrib-level-1"
+                      : level === 2
+                        ? "bg-contrib-level-2"
+                        : level === 3
+                          ? "bg-contrib-level-3"
+                          : "bg-contrib-level-4"
                   : "bg-contrib-empty opacity-30";
 
                 return (
@@ -195,7 +192,6 @@ export function ContributionGrid({
                         ? `${cell.dateString}: ${level} contributions`
                         : ""
                     }
-                    onClick={() => handleCellClick(cell.dateString)}
                     onMouseDown={() => handleMouseDown(cell.dateString)}
                     onMouseEnter={() => handleMouseEnter(cell.dateString)}
                   />
@@ -215,12 +211,12 @@ export function ContributionGrid({
               index === 0
                 ? "bg-contrib-empty"
                 : index === 1
-                ? "bg-contrib-level-1"
-                : index === 2
-                ? "bg-contrib-level-2"
-                : index === 3
-                ? "bg-contrib-level-3"
-                : "bg-contrib-level-4";
+                  ? "bg-contrib-level-1"
+                  : index === 2
+                    ? "bg-contrib-level-2"
+                    : index === 3
+                      ? "bg-contrib-level-3"
+                      : "bg-contrib-level-4";
 
             return (
               <div
