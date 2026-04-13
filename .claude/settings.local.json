@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cat)",
+      "Bash(node /tmp/test_timezone.js)",
+      "Bash(grep -n \"contributions\\\\[\" /c/dev/PERSONAL/github-commit-drawingsV2/src/**/*.tsx)",
+      "Bash(npm run:*)"
+    ]
+  }
+}

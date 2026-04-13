@@ -3,12 +3,12 @@
         "title": "Diseñador de Gráficos de Contribución de GitHub",
         "description": "Diseña tus propios patrones de contribución y genera scripts para crearlos en GitHub.",
         "instructions": {
-            "title": "📝 Instrucciones:",
+            "title": "Instrucciones:",
             "step1": "Crea un <strong>repositorio vacío y privado</strong> en GitHub.",
             "step2": "Se recomienda elegir un año en el que <strong>no tengas ningún commit</strong> para un resultado más limpio.",
-            "step3": "Genera el script y ejecútalo en tu terminal dentro del repositorio."
+            "step3": "Una vez que tu patrón esté listo, genera el script de abajo. Cópialo y ejecútalo desde la <strong>raíz de tu repositorio local</strong>. Usa <strong>git fast-import</strong> para crear todos los commits con fecha retroactiva de una sola vez, y al terminar te indica el comando para subir los cambios a GitHub."
         },
-        "educational": "<strong>📚 Propósito Educativo:</strong> Esta herramienta es para aprender sobre Git commits y el gráfico de contribuciones de GitHub. Úsalo con responsabilidad.",
+        "educational": "<strong>Propósito Educativo:</strong> Esta herramienta es para aprender sobre Git commits y el gráfico de contribuciones de GitHub. Úsalo con responsabilidad.",
         "grid": {
             "title": "Gráfico de Contribuciones para {{year}}",
             "description": "Haz clic en las celdas para cambiar el nivel de contribución. Arrastra con el mouse presionado para llenar múltiples celdas."
@@ -21,7 +21,11 @@
         },
         "export": {
             "title": "Script de Generación",
-            "description": "Ejecuta este script en la raíz de tu repositorio git para generar los commits.",
+            "steps": {
+                "step1": "Escribe el mensaje de commit que quieras que aparezca en cada commit.",
+                "step2": "Selecciona tu plataforma — <strong>Bash</strong> para macOS/Linux, <strong>PowerShell</strong> para Windows — y copia o descarga el script.",
+                "step3": "Ejecuta el script desde la <strong>raíz de tu repositorio local</strong>. Importará todos los commits con fecha retroactiva usando <strong>git fast-import</strong> y al terminar te indicará el comando de push."
+            },
             "copy": "Copiar Script",
             "download": "Descargar Script",
             "copied": "¡Copiado!",

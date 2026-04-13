@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { toLocalDateString } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 interface ContributionData {
@@ -52,7 +53,7 @@ const PATTERNS: Pattern[] = [
         const date = new Date(startDate);
         date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
         if (date.getFullYear() === year) {
-          pattern[date.toISOString().split('T')[0]] = level;
+          pattern[toLocalDateString(date)] = level;
         }
       });
 
@@ -89,7 +90,7 @@ const PATTERNS: Pattern[] = [
         const date = new Date(startDate);
         date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
         if (date.getFullYear() === year) {
-          pattern[date.toISOString().split('T')[0]] = level;
+          pattern[toLocalDateString(date)] = level;
         }
       });
 
@@ -127,7 +128,7 @@ const PATTERNS: Pattern[] = [
         const date = new Date(startDate);
         date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
         if (date.getFullYear() === year) {
-          pattern[date.toISOString().split('T')[0]] = level;
+          pattern[toLocalDateString(date)] = level;
         }
       });
 
@@ -150,7 +151,7 @@ const PATTERNS: Pattern[] = [
           date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
           if (date.getFullYear() === year) {
             const level = Math.max(1, Math.min(4, Math.floor((6 - day + 1) * 0.8)));
-            pattern[date.toISOString().split('T')[0]] = level;
+            pattern[toLocalDateString(date)] = level;
           }
         }
       }
@@ -172,7 +173,7 @@ const PATTERNS: Pattern[] = [
             const date = new Date(startDate);
             date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
             if (date.getFullYear() === year) {
-              pattern[date.toISOString().split('T')[0]] = ((week + day) % 8 === 0) ? 4 : 2;
+              pattern[toLocalDateString(date)] = ((week + day) % 8 === 0) ? 4 : 2;
             }
           }
         }
@@ -196,7 +197,7 @@ const PATTERNS: Pattern[] = [
           date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
           if (date.getFullYear() === year) {
             const intensity = day === 3 ? 4 : (day === 1 || day === 5) ? 2 : 3; // Peak mid-week
-            pattern[date.toISOString().split('T')[0]] = intensity;
+            pattern[toLocalDateString(date)] = intensity;
           }
         }
       }

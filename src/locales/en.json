@@ -3,12 +3,12 @@
         "title": "GitHub Contribution Graph Designer",
         "description": "Design your own contribution patterns and generate scripts to create them on GitHub.",
         "instructions": {
-            "title": "📝 Instructions:",
+            "title": "Instructions:",
             "step1": "Create an <strong>empty private repository</strong> on GitHub.",
             "step2": "It is recommended to choose a year where you have <strong>no commits</strong> for a cleaner result.",
-            "step3": "Generate the script and run it in your terminal inside the repository."
+            "step3": "Once your pattern is ready, generate the script below. Copy it and run it from the <strong>root of your local repository</strong>. It uses <strong>git fast-import</strong> to bulk-create all backdated commits at once, then reminds you to push to GitHub."
         },
-        "educational": "<strong>📚 Educational Purpose:</strong> This tool is for learning about Git commits and GitHub's contribution graph. Please use responsibly.",
+        "educational": "<strong>Educational Purpose:</strong> This tool is for learning about Git commits and GitHub's contribution graph. Please use responsibly.",
         "grid": {
             "title": "Contribution Graph for {{year}}",
             "description": "Click cells to cycle through contribution levels. Drag with mouse pressed to fill multiple cells."
@@ -21,7 +21,11 @@
         },
         "export": {
             "title": "Generation Script",
-            "description": "Run this script in the root of your git repository to generate the commits.",
+            "steps": {
+                "step1": "Set the commit message you want to appear on each commit.",
+                "step2": "Select your platform — <strong>Bash</strong> for macOS/Linux, <strong>PowerShell</strong> for Windows — then copy or download the script.",
+                "step3": "Run the script from the <strong>root of your local repository</strong>. It will bulk-import all backdated commits using <strong>git fast-import</strong> and then tell you the push command."
+            },
             "copy": "Copy Script",
             "download": "Download Script",
             "copied": "Copied!",

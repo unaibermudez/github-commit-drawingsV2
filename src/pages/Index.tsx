@@ -8,17 +8,18 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { YearSelector } from "@/components/YearSelector";
+import { toLocalDateString } from "@/lib/utils";
 import { useCallback, useState } from "react";
 import { Trans, useTranslation } from 'react-i18next';
 
 interface ContributionData {
-  [key: string]: number; // date string -> contribution level (0-4)
+  [key: string]: number;
 }
 
 const Index = () => {
@@ -45,7 +46,6 @@ const Index = () => {
       const startDate = new Date(selectedYear, 0, 1);
       const endDate = new Date(selectedYear, 11, 31);
 
-      // Set probability thresholds based on intensity
       const intensityConfig = {
         few: { active: 0.2, levels: [0.8, 0.92, 0.97, 0.99, 1] },
         some: { active: 0.4, levels: [0.7, 0.85, 0.95, 0.99, 1] },
@@ -59,7 +59,7 @@ const Index = () => {
         d <= endDate;
         d.setDate(d.getDate() + 1)
       ) {
-        const dateString = d.toISOString().split("T")[0];
+        const dateString = toLocalDateString(d);
         const random = Math.random();
 
         if (random < config.active) {
@@ -99,8 +99,8 @@ const Index = () => {
       d <= endDate;
       d.setDate(d.getDate() + 1)
     ) {
-      const dateString = d.toISOString().split("T")[0];
-      newContributions[dateString] = 4; // Maximum level
+      const dateString = toLocalDateString(d);
+      newContributions[dateString] = 4;
     }
 
     setContributions(newContributions);
@@ -115,35 +115,63 @@ const Index = () => {
       <div className="min-h-screen bg-background">
         <Header />
 
-        <main className="container mx-auto px-4 py-8 space-y-8">
-          {/* Instructions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('app.title')}</CardTitle>
-              <CardDescription>
-                {t('app.description')}
-                <br />
-                <br />
-                <strong>{t('app.instructions.title')}</strong>
-                <ul className="list-disc list-inside mt-2 space-y-1 text-left">
-                  <li>
-                    <Trans i18nKey="app.instructions.step1" components={{ strong: <strong /> }} />
-                  </li>
-                  <li>
-                    <Trans i18nKey="app.instructions.step2" components={{ strong: <strong /> }} />
-                  </li>
-                  <li>
-                    {t('app.instructions.step3')}
-                  </li>
-                </ul>
-                <br />
-                <Trans i18nKey="app.educational" components={{ strong: <strong /> }} />
-              </CardDescription>
-            </CardHeader>
-          </Card>
+        <main className="container mx-auto px-4 py-8 space-y-6 max-w-5xl">
 
-          {/* Year Selector */}
-          <div className="flex justify-between items-center">
+          {/* Instructions — terminal window style */}
+          <div className="rounded-lg border border-border bg-card overflow-hidden animate-fade-up">
+            {/* Terminal title bar */}
+            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border bg-muted/40">
+              <div className="flex gap-1.5">
+                <div className="w-[10px] h-[10px] rounded-full bg-[hsl(0_72%_65%)]" />
+                <div className="w-[10px] h-[10px] rounded-full bg-[hsl(38_90%_58%)]" />
+                <div className="w-[10px] h-[10px] rounded-full bg-contrib-level-3" />
+              </div>
+              <span className="font-code text-[11px] text-muted-foreground ml-2 tracking-wide">
+                README.md
+              </span>
+            </div>
+
+            {/* Terminal body */}
+            <div className="px-6 py-5">
+              <h1 className="font-display text-xl font-semibold mb-2 tracking-tight">
+                {t('app.title')}
+              </h1>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-5">
+                {t('app.description')}
+              </p>
+
+              <p className="font-code text-[11px] font-medium text-muted-foreground uppercase tracking-[0.12em] mb-3">
+                {t('app.instructions.title')}
+              </p>
+              <ol className="space-y-2.5">
+                <li className="flex gap-3 text-sm">
+                  <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">01</span>
+                  <span className="text-muted-foreground leading-relaxed">
+                    <Trans i18nKey="app.instructions.step1" components={{ strong: <strong className="text-foreground font-medium" /> }} />
+                  </span>
+                </li>
+                <li className="flex gap-3 text-sm">
+                  <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">02</span>
+                  <span className="text-muted-foreground leading-relaxed">
+                    <Trans i18nKey="app.instructions.step2" components={{ strong: <strong className="text-foreground font-medium" /> }} />
+                  </span>
+                </li>
+                <li className="flex gap-3 text-sm">
+                  <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">03</span>
+                  <span className="text-muted-foreground leading-relaxed">
+                    {t('app.instructions.step3')}
+                  </span>
+                </li>
+              </ol>
+
+              <p className="mt-5 pt-4 border-t border-border text-[11px] text-muted-foreground/60 leading-relaxed">
+                <Trans i18nKey="app.educational" components={{ strong: <strong className="text-muted-foreground/90" /> }} />
+              </p>
+            </div>
+          </div>
+
+          {/* Year Selector + Controls */}
+          <div className="flex justify-between items-center animate-fade-up-delay-1">
             <YearSelector
               selectedYear={selectedYear}
               onYearChange={(year) => {
@@ -160,9 +188,11 @@ const Index = () => {
           </div>
 
           {/* Contribution Grid */}
-          <Card>
+          <Card className="animate-fade-up-delay-2">
             <CardHeader>
-              <CardTitle>{t('app.grid.title', { year: selectedYear })}</CardTitle>
+              <CardTitle className="font-display">
+                {t('app.grid.title', { year: selectedYear })}
+              </CardTitle>
               <CardDescription>
                 {t('app.grid.description')}
               </CardDescription>
@@ -176,20 +206,18 @@ const Index = () => {
             </CardContent>
           </Card>
 
-          {/* Only show export section if there are contributions */}
+          {/* Export Section — only when there are contributions */}
           {Object.keys(contributions).length > 0 && (
-            <>
-              <Separator />
-              {/* Export Section */}
+            <div className="animate-fade-up">
+              <Separator className="my-2" />
               <ExportSection
                 contributions={contributions}
                 year={selectedYear}
               />
-            </>
+            </div>
           )}
         </main>
 
-        {/* Dialogs */}
         <PatternGallery
           isOpen={isPatternGalleryOpen}
           onOpenChange={setIsPatternGalleryOpen}

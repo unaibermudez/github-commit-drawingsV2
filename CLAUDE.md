@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+```bash
+npm run dev        # Start dev server on port 8080
+npm run build      # Production build
+npm run lint       # ESLint validation
+npm run preview    # Preview production build locally
+```
+
+No test suite is configured.
+
+## Architecture
+
+This is a **pure client-side SPA** — no backend, no API, no database. All state is ephemeral (React component state, lost on refresh).
+
+**Purpose:** A visual editor for designing GitHub contribution graph patterns. Users draw patterns on a 7×53 grid, then export a bash or PowerShell script that creates git commits on specific dates to reproduce the pattern on GitHub.
+
+**Tech stack:** React 18 + TypeScript, Vite (SWC), Tailwind CSS, shadcn-ui (Radix UI primitives), i18next (en/es), React Router v6, React Query v5, next-themes.
+
+### State flow
+
+`Index.tsx` owns the primary `contributions` state (a flat array of 0–4 level values). Children receive it as props and call back via setters:
+
+- `ContributionGrid` — renders the interactive grid; mouse down+drag fills cells
+- `ControlPanel` — houses Random, Clear, Select All, and Gallery buttons
+- `RandomPatternDialog` / `PatternGallery` — modals that produce a new contributions array and pass it up
+- `ExportSection` — visible only when at least one cell has a value; generates bash or PowerShell scripts
+
+### Path alias
+
+`@/` maps to `src/`. Use this for all internal imports.
+
+### Styling conventions
+
+Colors are defined as HSL CSS variables in `src/index.css` and referenced in `tailwind.config.ts`. Contribution level colors are `--contrib-empty` and `--contrib-level-1` through `--contrib-level-4`. Use `cn()` from `src/lib/utils.ts` for conditional class merging.
+
+### Internationalization
+
+All user-visible strings go through i18next. Translation files are `src/locales/en.json` and `src/locales/es.json`. Use the `useTranslation` hook and add keys to both locale files when adding new UI text.
+
+### Adding shadcn-ui components
+
+Use the shadcn CLI; do not hand-write components into `src/components/ui/`.
