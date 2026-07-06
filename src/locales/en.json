@@ -59,8 +59,12 @@
             "apply": "Apply Pattern"
         },
         "common": {
-            "cancel": "Cancel",
-            "apply": "Apply"
+            "cancel": "Cancel"
+        },
+        "notFound": {
+            "title": "404",
+            "description": "Oops! This page doesn't exist.",
+            "backHome": "Return to Home"
         }
     }
 }

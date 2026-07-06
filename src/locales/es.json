@@ -59,8 +59,12 @@
             "apply": "Aplicar Patrón"
         },
         "common": {
-            "cancel": "Cancelar",
-            "apply": "Aplicar"
+            "cancel": "Cancelar"
+        },
+        "notFound": {
+            "title": "404",
+            "description": "¡Vaya! Esta página no existe.",
+            "backHome": "Volver al inicio"
         }
     }
 }
