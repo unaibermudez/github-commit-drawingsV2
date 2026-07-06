@@ -4,7 +4,7 @@
         "description": "Diseña tus propios patrones de contribución y genera scripts para crearlos en GitHub.",
         "instructions": {
             "title": "Instrucciones:",
-            "step1": "Crea un <strong>repositorio vacío y privado</strong> en GitHub.",
+            "step1": "Crea un <strong>repositorio vacío y privado</strong> en GitHub — y en la <strong>configuración de tu perfil</strong> de GitHub, activa <strong>\"Incluir las contribuciones privadas en mi perfil\"</strong>, o las casillas no aparecerán en tu gráfico.",
             "step2": "Se recomienda elegir un año en el que <strong>no tengas ningún commit</strong> para un resultado más limpio.",
             "step3": "Una vez que tu patrón esté listo, genera el script de abajo. Cópialo y ejecútalo desde la <strong>raíz de tu repositorio local</strong>. Usa <strong>git fast-import</strong> para crear todos los commits con fecha retroactiva de una sola vez, y al terminar te indica el comando para subir los cambios a GitHub."
         },

@@ -159,7 +159,7 @@ const Index = () => {
                 <li className="flex gap-3 text-sm">
                   <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">03</span>
                   <span className="text-muted-foreground leading-relaxed">
-                    {t('app.instructions.step3')}
+                    <Trans i18nKey="app.instructions.step3" components={{ strong: <strong className="text-foreground font-medium" /> }} />
                   </span>
                 </li>
               </ol>
