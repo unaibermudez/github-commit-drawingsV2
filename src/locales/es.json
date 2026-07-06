@@ -11,7 +11,16 @@
         "educational": "<strong>Propósito Educativo:</strong> Esta herramienta es para aprender sobre Git commits y el gráfico de contribuciones de GitHub. Úsalo con responsabilidad.",
         "grid": {
             "title": "Gráfico de Contribuciones para {{year}}",
-            "description": "Haz clic en las celdas para cambiar el nivel de contribución. Arrastra con el mouse presionado para llenar múltiples celdas."
+            "description": "Haz clic en las celdas para cambiar el nivel de contribución. Arrastra con el mouse presionado para llenar múltiples celdas.",
+            "legendLess": "Menos",
+            "legendMore": "Más",
+            "cellTooltip": "{{date}}: {{count}} contribuciones",
+            "legendLevel": "Nivel {{level}}",
+            "days": ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
+            "months": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+        },
+        "yearSelector": {
+            "label": "Año:"
         },
         "controls": {
             "random": "Patrón Aleatorio",
@@ -55,8 +64,40 @@
         "gallery": {
             "title": "Galería de Patrones",
             "description": "Elige entre patrones predefinidos para empezar rápidamente",
-            "select": "Seleccionar",
-            "apply": "Aplicar Patrón"
+            "apply": "Aplicar Patrón",
+            "categories": {
+                "emoji": "Emoji",
+                "text": "Texto",
+                "nature": "Naturaleza",
+                "geometric": "Geométrico",
+                "professional": "Profesional"
+            },
+            "patterns": {
+                "smiley": {
+                    "name": "Cara Sonriente",
+                    "description": "Un alegre patrón de cara sonriente"
+                },
+                "heart": {
+                    "name": "Corazón",
+                    "description": "Muestra cariño con un patrón de corazón"
+                },
+                "helloWorld": {
+                    "name": "Hello World",
+                    "description": "El clásico saludo de programador"
+                },
+                "mountainRange": {
+                    "name": "Cordillera",
+                    "description": "Una hermosa silueta de montañas"
+                },
+                "diagonalStripes": {
+                    "name": "Rayas Diagonales",
+                    "description": "Un patrón diagonal limpio a lo largo del año"
+                },
+                "weeklyRhythm": {
+                    "name": "Ritmo Semanal",
+                    "description": "Muestra un patrón de trabajo semanal constante"
+                }
+            }
         },
         "common": {
             "cancel": "Cancelar"

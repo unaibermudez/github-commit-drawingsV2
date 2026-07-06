@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface ContributionData {
   [key: string]: number;
@@ -19,12 +20,6 @@ const CONTRIBUTION_LEVELS = [
   "contrib-level-4",
 ];
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-
 const DAY_LABEL_WIDTH = 36; // px — space reserved for Mon/Wed/Fri labels
 const GAP = 3;              // px between cells
 const MAX_CELL = 20;        // px — don't grow beyond original size
@@ -35,6 +30,9 @@ export function ContributionGrid({
   contributions,
   onContributionChange,
 }: Readonly<ContributionGridProps>) {
+  const { t } = useTranslation();
+  const DAYS = t('app.grid.days', { returnObjects: true }) as string[];
+  const MONTHS = t('app.grid.months', { returnObjects: true }) as string[];
   const [isDragging, setIsDragging] = useState(false);
   const [dragLevel, setDragLevel] = useState<number>(0);
   const [cellSize, setCellSize] = useState(MAX_CELL);
@@ -180,7 +178,7 @@ export function ContributionGrid({
                       bgColorClass
                     )}
                     style={{ width: cellSize, height: cellSize, flexShrink: 0 }}
-                    title={cell.date ? `${cell.dateString}: ${level} contributions` : ""}
+                    title={cell.date ? t('app.grid.cellTooltip', { date: cell.dateString, count: level }) : ""}
                     onMouseDown={() => handleMouseDown(cell.dateString)}
                     onMouseEnter={() => handleMouseEnter(cell.dateString)}
                   />
@@ -193,7 +191,7 @@ export function ContributionGrid({
 
       {/* Legend */}
       <div className="flex items-center justify-end mt-3 text-[11px] text-muted-foreground gap-1.5">
-        <span>Less</span>
+        <span>{t('app.grid.legendLess')}</span>
         <div className="flex items-center gap-1">
           {CONTRIBUTION_LEVELS.map((level, index) => {
             const bgClass =
@@ -207,12 +205,12 @@ export function ContributionGrid({
                 key={level}
                 className={cn("rounded-[2px]", bgClass)}
                 style={{ width: 12, height: 12 }}
-                title={`Level ${index}`}
+                title={t('app.grid.legendLevel', { level: index })}
               />
             );
           })}
         </div>
-        <span>More</span>
+        <span>{t('app.grid.legendMore')}</span>
       </div>
     </div>
   );

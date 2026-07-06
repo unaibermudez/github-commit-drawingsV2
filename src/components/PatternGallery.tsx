@@ -17,17 +17,15 @@ interface PatternGalleryProps {
 }
 
 interface Pattern {
-  name: string;
-  description: string;
-  category: string;
+  id: string;
+  categoryId: string;
   generator: (year: number) => ContributionData;
 }
 
 const PATTERNS: Pattern[] = [
   {
-    name: "Smiley Face",
-    description: "A cheerful smiley face pattern",
-    category: "Emoji",
+    id: "smiley",
+    categoryId: "emoji",
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
@@ -61,9 +59,8 @@ const PATTERNS: Pattern[] = [
     }
   },
   {
-    name: "Heart",
-    description: "Show some love with a heart pattern",
-    category: "Emoji",
+    id: "heart",
+    categoryId: "emoji",
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
@@ -98,9 +95,8 @@ const PATTERNS: Pattern[] = [
     }
   },
   {
-    name: "Hello World",
-    description: "Classic programmer greeting",
-    category: "Text",
+    id: "helloWorld",
+    categoryId: "text",
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
@@ -136,9 +132,8 @@ const PATTERNS: Pattern[] = [
     }
   },
   {
-    name: "Mountain Range",
-    description: "Beautiful mountain silhouette",
-    category: "Nature",
+    id: "mountainRange",
+    categoryId: "nature",
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
@@ -160,9 +155,8 @@ const PATTERNS: Pattern[] = [
     }
   },
   {
-    name: "Diagonal Stripes",
-    description: "Clean diagonal pattern across the year",
-    category: "Geometric",
+    id: "diagonalStripes",
+    categoryId: "geometric",
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
@@ -183,9 +177,8 @@ const PATTERNS: Pattern[] = [
     }
   },
   {
-    name: "Weekly Rhythm",
-    description: "Show consistent weekly work pattern",
-    category: "Professional",
+    id: "weeklyRhythm",
+    categoryId: "professional",
     generator: (year) => {
       const pattern: ContributionData = {};
       const startDate = new Date(year, 0, 1);
@@ -208,8 +201,8 @@ const PATTERNS: Pattern[] = [
 ];
 
 export function PatternGallery({ isOpen, onOpenChange, onSelectPattern, year }: PatternGalleryProps) {
-  const categories = [...new Set(PATTERNS.map(p => p.category))];
   const { t } = useTranslation();
+  const categoryIds = [...new Set(PATTERNS.map(p => p.categoryId))];
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -222,18 +215,18 @@ export function PatternGallery({ isOpen, onOpenChange, onSelectPattern, year }: 
         </DialogHeader>
 
         <div className="space-y-6">
-          {categories.map(category => (
-            <div key={category}>
+          {categoryIds.map(categoryId => (
+            <div key={categoryId}>
               <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                {category}
-                <Badge variant="secondary">{PATTERNS.filter(p => p.category === category).length}</Badge>
+                {t(`app.gallery.categories.${categoryId}`)}
+                <Badge variant="secondary">{PATTERNS.filter(p => p.categoryId === categoryId).length}</Badge>
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {PATTERNS.filter(p => p.category === category).map(pattern => (
-                  <Card key={pattern.name} className="cursor-pointer hover:shadow-md transition-shadow">
+                {PATTERNS.filter(p => p.categoryId === categoryId).map(pattern => (
+                  <Card key={pattern.id} className="cursor-pointer hover:shadow-md transition-shadow">
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">{pattern.name}</CardTitle>
-                      <CardDescription>{pattern.description}</CardDescription>
+                      <CardTitle className="text-base">{t(`app.gallery.patterns.${pattern.id}.name`)}</CardTitle>
+                      <CardDescription>{t(`app.gallery.patterns.${pattern.id}.description`)}</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <Button

@@ -11,7 +11,16 @@
         "educational": "<strong>Educational Purpose:</strong> This tool is for learning about Git commits and GitHub's contribution graph. Please use responsibly.",
         "grid": {
             "title": "Contribution Graph for {{year}}",
-            "description": "Click cells to cycle through contribution levels. Drag with mouse pressed to fill multiple cells."
+            "description": "Click cells to cycle through contribution levels. Drag with mouse pressed to fill multiple cells.",
+            "legendLess": "Less",
+            "legendMore": "More",
+            "cellTooltip": "{{date}}: {{count}} contributions",
+            "legendLevel": "Level {{level}}",
+            "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+            "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        },
+        "yearSelector": {
+            "label": "Year:"
         },
         "controls": {
             "random": "Random Pattern",
@@ -55,8 +64,40 @@
         "gallery": {
             "title": "Pattern Gallery",
             "description": "Choose from pre-made patterns to get started quickly",
-            "select": "Select",
-            "apply": "Apply Pattern"
+            "apply": "Apply Pattern",
+            "categories": {
+                "emoji": "Emoji",
+                "text": "Text",
+                "nature": "Nature",
+                "geometric": "Geometric",
+                "professional": "Professional"
+            },
+            "patterns": {
+                "smiley": {
+                    "name": "Smiley Face",
+                    "description": "A cheerful smiley face pattern"
+                },
+                "heart": {
+                    "name": "Heart",
+                    "description": "Show some love with a heart pattern"
+                },
+                "helloWorld": {
+                    "name": "Hello World",
+                    "description": "Classic programmer greeting"
+                },
+                "mountainRange": {
+                    "name": "Mountain Range",
+                    "description": "Beautiful mountain silhouette"
+                },
+                "diagonalStripes": {
+                    "name": "Diagonal Stripes",
+                    "description": "Clean diagonal pattern across the year"
+                },
+                "weeklyRhythm": {
+                    "name": "Weekly Rhythm",
+                    "description": "Show consistent weekly work pattern"
+                }
+            }
         },
         "common": {
             "cancel": "Cancel"
