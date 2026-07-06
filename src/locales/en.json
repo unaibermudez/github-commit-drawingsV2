@@ -44,8 +44,11 @@
             "description": "This will overwrite your current grid. Choose intensity.",
             "intensity": {
                 "few": "Few (Sparse)",
+                "fewDesc": "A light scattering of commits across the year.",
                 "some": "Some (Balanced)",
-                "many": "Many (Dense)"
+                "someDesc": "A balanced, natural-looking activity pattern.",
+                "many": "Many (Dense)",
+                "manyDesc": "Dense, high-activity coverage across the year."
             },
             "generate": "Generate"
         },

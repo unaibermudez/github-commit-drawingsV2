@@ -20,34 +20,21 @@ export function RandomPatternDialog({ isOpen, onOpenChange, onGenerate }: Random
     {
       value: 'few' as const,
       label: t('app.randomDialog.intensity.few'),
-      description: t('app.randomDialog.intensity.few'), // Reusing for now or I should have added description keys. 
-      // Wait, my JSON has "few": "Pocos (Disperso)".
-      // The original code had label "Few Commits" and description "Sparse pattern...".
-      // My JSON combined them somewhat? "few": "Pocos (Disperso)".
-      // I'll use the same key for label, and maybe hardcode or add description keys?
-      // Actually, I'll just use the keys I have. "Pocos (Disperso)" serves as label.
-      // I'll skip description or use a generic one if I didn't add it.
-      // Let's look at my JSON again.
-      // "intensity": { "few": "Pocos (Disperso)", ... }
-      // I'll use this for the label.
-      // For description/probability, I'll just keep English or simple translation if not in JSON.
-      // I'll leave probability as is or simple translate.
-      // Actually, I should have added description keys.
-      // I'll leave description empty or reuse label for now to avoid error, or just not show description if it's redundant.
-      // Or I can add "probability" to JSON? No, too late to edit JSONs again and again.
-      // I will use `t('app.randomDialog.intensity.few')` for the main label.
-      probability: '20%'
+      description: t('app.randomDialog.intensity.fewDesc'),
+      probability: '20%',
     },
     {
       value: 'some' as const,
       label: t('app.randomDialog.intensity.some'),
-      probability: '40%'
+      description: t('app.randomDialog.intensity.someDesc'),
+      probability: '40%',
     },
     {
       value: 'many' as const,
       label: t('app.randomDialog.intensity.many'),
-      probability: '65%'
-    }
+      description: t('app.randomDialog.intensity.manyDesc'),
+      probability: '65%',
+    },
   ];
 
   const handleGenerate = () => {
@@ -74,7 +61,9 @@ export function RandomPatternDialog({ isOpen, onOpenChange, onGenerate }: Random
                   <div className="flex-1">
                     <Label htmlFor={option.value} className="cursor-pointer">
                       <div className="font-medium">{option.label}</div>
-                      {/* Description removed as keys missing, label is descriptive enough */}
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        {option.description}
+                      </div>
                       <div className="text-xs text-primary mt-1 font-medium">
                         {option.probability}
                       </div>

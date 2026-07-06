@@ -44,8 +44,11 @@
             "description": "Esto sobrescribirá tu cuadrícula actual. Elige la intensidad.",
             "intensity": {
                 "few": "Pocos (Disperso)",
+                "fewDesc": "Una pincelada ligera de commits a lo largo del año.",
                 "some": "Algunos (Equilibrado)",
-                "many": "Muchos (Denso)"
+                "someDesc": "Un patrón de actividad equilibrado y de aspecto natural.",
+                "many": "Muchos (Denso)",
+                "manyDesc": "Cobertura densa y de alta actividad durante todo el año."
             },
             "generate": "Generar"
         },
