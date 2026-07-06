@@ -23,4 +23,11 @@ i18n
         },
     });
 
+// Keep <html lang> in sync with the active i18next language, on init and on every switch.
+const syncHtmlLang = (lng: string) => {
+    document.documentElement.lang = lng;
+};
+i18n.on("languageChanged", syncHtmlLang);
+i18n.on("initialized", () => syncHtmlLang(i18n.language));
+
 export default i18n;
