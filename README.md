@@ -1,73 +1,82 @@
-# Welcome to your Lovable project
+# GitHub Contribution Graph Designer
 
-## Project info
+A client-side tool for designing custom patterns on GitHub's contribution graph, then
+exporting a script that recreates them as real, backdated commits.
 
-**URL**: https://lovable.dev/projects/98bb2abb-36b7-4e9f-b622-bb7becc70367
+Draw a pattern on a 7×53 grid → generate a Bash or PowerShell script → run it in a local
+repository → push. The script uses `git fast-import` to create every commit in a single pass
+instead of running `git commit` thousands of times.
 
-## How can I edit this code?
+> **Educational purpose.** This project exists to learn about how `git fast-import`, commit
+> authoring, and GitHub's contribution graph work under the hood. Use it responsibly — on a
+> private, disposable repository, not to misrepresent real activity.
 
-There are several ways of editing your application.
+## How it works
 
-**Use Lovable**
+1. **Draw** — click a cell to cycle its contribution level (0–4), or click-and-drag to fill
+   several cells at once. The grid resizes itself to the available width via a `ResizeObserver`,
+   so it never overflows horizontally.
+2. **Generate** — once at least one cell is filled, an export panel appears with a Bash script
+   (macOS/Linux) and a PowerShell script (Windows), both producing the same result.
+3. **Run** — from the root of an empty private repository, run the script. It streams a
+   `git fast-import` payload: one blob + one commit per contribution level per day, chained to
+   the previous commit, with the commit date set to noon UTC on the target day.
+4. **Push** — the script prints the exact `git push` command to run when it's done.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/98bb2abb-36b7-4e9f-b622-bb7becc70367) and start prompting.
+### Why `git fast-import` instead of looping `git commit --date=...`?
 
-Changes made via Lovable will be committed automatically to this repo.
+Looping `git commit` thousands of times means spawning a new git process, writing a tree, and
+updating refs on every iteration — slow, and easy to get wrong with pre-commit hooks or
+worktree state. `git fast-import` takes a single stream of `blob`/`commit` records and builds the
+whole history in one pass, which is both faster and closer to how tools like `git filter-repo`
+work internally.
 
-**Use your preferred IDE**
+## Tech stack
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+- **Vite** (SWC) + **React 18** + **TypeScript**
+- **Tailwind CSS** + **shadcn-ui** (Radix UI primitives)
+- **i18next** / **react-i18next** — English and Spanish, with browser language detection
+- **next-themes**-style custom `ThemeProvider` — light/dark, persisted to `localStorage`
+- **React Router v6**, **React Query v5** (wired up for future use; the app itself has no
+  network calls — all state is in-memory)
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+No backend, no database: everything happens in the browser, and the contribution data never
+leaves the page except as a script you download or copy.
 
-Follow these steps:
+## Design notes
+
+- All colors are HSL CSS custom properties (`src/index.css`), so the whole "Terminal Garden"
+  theme — including the GitHub-style contribution level colors — can be reskinned by editing a
+  handful of variables, in both light and dark mode.
+- The grid, month labels, and day labels are computed from `Date` arithmetic rather than
+  hardcoded per year, so leap years and different start-of-week offsets are handled
+  automatically.
+
+## Running locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev      # starts the dev server on http://localhost:9000
 ```
 
-**Edit a file directly in GitHub**
+Other scripts:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run build     # production build to dist/
+npm run preview   # preview the production build locally
+npm run lint       # ESLint
+```
 
-**Use GitHub Codespaces**
+No test suite is configured yet.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Deployment
 
-## What technologies are used for this project?
+The app is a static SPA and deploys cleanly to Vercel:
 
-This project is built with:
+1. Import this repository in Vercel (framework preset: Vite).
+2. Build command `npm run build`, output directory `dist` (both auto-detected).
+3. `vercel.json` includes a rewrite so client-side routes fall back to `index.html`.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## License
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/98bb2abb-36b7-4e9f-b622-bb7becc70367) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+MIT
