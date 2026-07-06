@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev        # Start dev server on port 8080
+npm run dev        # Start dev server on port 9000
 npm run build      # Production build
 npm run lint       # ESLint validation
 npm run preview    # Preview production build locally
