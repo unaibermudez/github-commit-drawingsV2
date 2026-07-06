@@ -242,7 +242,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
             </div>
           ))}
         </div>
-        <div className="flex gap-2.5 mt-4 p-3 rounded-md border-l-2 border-warning bg-warning/10">
+        <div className="flex items-center gap-2.5 mt-4 p-3 rounded-md border-l-2 border-warning bg-warning/10">
           <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
           <p className="text-sm text-foreground/90 leading-relaxed">
             <Trans
