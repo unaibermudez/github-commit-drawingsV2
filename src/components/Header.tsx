@@ -7,7 +7,7 @@ const LOGO_LEVELS = [4, 2, 1, 3, 4, 2, 1, 3, 4];
 
 export function Header() {
   const { theme, setTheme } = useTheme();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
@@ -21,7 +21,7 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-header-border bg-header-bg/95 text-header-foreground backdrop-blur-sm">
       <div className="container mx-auto flex h-14 items-center justify-between px-4">
         {/* Brand */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           {/* Pixel-grid logo made from contribution level colors */}
           <div className="grid grid-cols-3 gap-[2.5px] shrink-0">
             {LOGO_LEVELS.map((level, i) => (
@@ -36,18 +36,13 @@ export function Header() {
               />
             ))}
           </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-[15px] font-bold tracking-tight">
-              Commit<span className="text-contrib-level-4">Art</span>
-            </span>
-            <span className="font-code text-[9px] text-header-foreground/40 tracking-widest uppercase hidden sm:block">
-              contribution designer
-            </span>
-          </div>
+          <span className="font-display text-[13px] sm:text-[15px] font-bold tracking-tight truncate">
+            {t('app.title')}
+          </span>
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <Button
             variant="ghost"
             size="sm"
