@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Code, Copy, Download } from "lucide-react";
+import { AlertTriangle, Code, Copy, Download } from "lucide-react";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -241,6 +241,15 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
               </span>
             </div>
           ))}
+        </div>
+        <div className="flex gap-2.5 mt-4 p-3 rounded-md border-l-2 border-warning bg-warning/10">
+          <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <Trans
+              i18nKey="app.export.deleteWarning"
+              components={{ strong: <strong className="font-semibold" /> }}
+            />
+          </p>
         </div>
       </CardHeader>
 

@@ -35,6 +35,7 @@
                 "step2": "Selecciona tu plataforma — <strong>Bash</strong> para macOS/Linux, <strong>PowerShell</strong> para Windows — y copia o descarga el script.",
                 "step3": "Ejecuta el script desde la <strong>raíz de tu repositorio local</strong>. Importará todos los commits con fecha retroactiva usando <strong>git fast-import</strong> y al terminar te indicará el comando de push."
             },
+            "deleteWarning": "<strong>Atención:</strong> las casillas solo permanecen en tu gráfico mientras este repositorio exista. Si lo borras más adelante, sus commits desaparecen con él, y el patrón desaparece de tu perfil.",
             "copy": "Copiar Script",
             "download": "Descargar Script",
             "copied": "¡Copiado!",

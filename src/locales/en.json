@@ -35,6 +35,7 @@
                 "step2": "Select your platform — <strong>Bash</strong> for macOS/Linux, <strong>PowerShell</strong> for Windows — then copy or download the script.",
                 "step3": "Run the script from the <strong>root of your local repository</strong>. It will bulk-import all backdated commits using <strong>git fast-import</strong> and then tell you the push command."
             },
+            "deleteWarning": "<strong>Heads up:</strong> the squares only stay on your graph as long as this repository exists. If you delete it later, its commits go with it — and the pattern disappears from your profile.",
             "copy": "Copy Script",
             "download": "Download Script",
             "copied": "Copied!",
