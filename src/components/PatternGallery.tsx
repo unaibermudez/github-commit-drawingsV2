@@ -22,114 +22,117 @@ interface Pattern {
   generator: (year: number) => ContributionData;
 }
 
+interface Coord {
+  week: number;
+  day: number;
+  level: number;
+}
+
+/** Converts (week, day) grid coordinates for a given year into a ContributionData map. */
+function coordsToPattern(coords: Coord[], year: number): ContributionData {
+  const pattern: ContributionData = {};
+  const startDate = new Date(year, 0, 1);
+  coords.forEach(({ week, day, level }) => {
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
+    if (date.getFullYear() === year) {
+      pattern[toLocalDateString(date)] = level;
+    }
+  });
+  return pattern;
+}
+
+/** A filled, round smiley face: disc + eyes + smile, built from many small cells so the circle reads as round rather than blocky. */
+function smileyCoords(baseWeek: number): Coord[] {
+  const coords: Coord[] = [];
+  const cx = 3, cy = 3, faceRadius = 3.4;
+
+  for (let x = 0; x <= 6; x++) {
+    for (let y = 0; y <= 6; y++) {
+      if (Math.hypot(x - cx, y - cy) <= faceRadius) {
+        coords.push({ week: baseWeek + x, day: y, level: 2 });
+      }
+    }
+  }
+
+  // Eyes (override the face fill at these two cells)
+  coords.push({ week: baseWeek + 2, day: 2, level: 4 });
+  coords.push({ week: baseWeek + 4, day: 2, level: 4 });
+
+  // Smile — a shallow upward curve below center
+  [[1, 4], [5, 4], [2, 5], [3, 5], [4, 5]].forEach(([x, y]) => {
+    coords.push({ week: baseWeek + x, day: y, level: 4 });
+  });
+
+  return coords;
+}
+
+/** A filled, rounded heart (9 cells wide x 7 tall) instead of the old sparse 3-point outline. */
+function heartCoords(baseWeek: number): Coord[] {
+  const rows = [
+    "011000110",
+    "111101111",
+    "111111111",
+    "111111111",
+    "011111110",
+    "001111100",
+    "000111000",
+  ];
+  const coords: Coord[] = [];
+  rows.forEach((row, day) => {
+    const level = day === 0 || day === rows.length - 1 ? 3 : 4;
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] === "1") coords.push({ week: baseWeek + x, day, level });
+    }
+  });
+  return coords;
+}
+
+/** Tiny 7-row-tall pixel font, just wide enough to spell "HELLO WORLD!" across the grid. */
+const PIXEL_FONT: Record<string, string[]> = {
+  H: ["101", "101", "101", "111", "101", "101", "101"],
+  E: ["111", "100", "100", "110", "100", "100", "111"],
+  L: ["100", "100", "100", "100", "100", "100", "111"],
+  O: ["010", "101", "101", "101", "101", "101", "010"],
+  W: ["10001", "10001", "10001", "10001", "10101", "11011", "10001"],
+  R: ["110", "101", "101", "110", "101", "101", "101"],
+  D: ["110", "101", "101", "101", "101", "101", "110"],
+  "!": ["1", "1", "1", "1", "1", "0", "1"],
+  " ": ["0"],
+};
+
+function textCoords(text: string, baseWeek: number, level = 4): Coord[] {
+  const coords: Coord[] = [];
+  let week = baseWeek;
+  for (const char of text.toUpperCase()) {
+    const glyph = PIXEL_FONT[char];
+    if (!glyph) continue;
+    const width = glyph[0].length;
+    glyph.forEach((row, day) => {
+      for (let x = 0; x < width; x++) {
+        if (row[x] === "1") coords.push({ week: week + x, day, level });
+      }
+    });
+    week += width + 1;
+  }
+  return coords;
+}
+
 const PATTERNS: Pattern[] = [
   {
     id: "smiley",
     categoryId: "emoji",
-    generator: (year) => {
-      const pattern: ContributionData = {};
-      const startDate = new Date(year, 0, 1);
-
-      // Define smiley face coordinates (week, day) with levels
-      const smileyCoords = [
-        // Eyes
-        { week: 15, day: 1, level: 4 }, { week: 16, day: 1, level: 4 },
-        { week: 25, day: 1, level: 4 }, { week: 26, day: 1, level: 4 },
-        // Mouth curve
-        { week: 12, day: 4, level: 3 }, { week: 13, day: 5, level: 3 },
-        { week: 14, day: 5, level: 3 }, { week: 15, day: 5, level: 3 },
-        { week: 16, day: 5, level: 3 }, { week: 17, day: 5, level: 3 },
-        { week: 18, day: 5, level: 3 }, { week: 19, day: 5, level: 3 },
-        { week: 20, day: 5, level: 3 }, { week: 21, day: 5, level: 3 },
-        { week: 22, day: 5, level: 3 }, { week: 23, day: 5, level: 3 },
-        { week: 24, day: 5, level: 3 }, { week: 25, day: 5, level: 3 },
-        { week: 26, day: 5, level: 3 }, { week: 27, day: 5, level: 3 },
-        { week: 28, day: 5, level: 3 }, { week: 29, day: 4, level: 3 },
-      ];
-
-      smileyCoords.forEach(({ week, day, level }) => {
-        const date = new Date(startDate);
-        date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
-        if (date.getFullYear() === year) {
-          pattern[toLocalDateString(date)] = level;
-        }
-      });
-
-      return pattern;
-    }
+    generator: (year) => coordsToPattern(smileyCoords(20), year),
   },
   {
     id: "heart",
     categoryId: "emoji",
-    generator: (year) => {
-      const pattern: ContributionData = {};
-      const startDate = new Date(year, 0, 1);
-
-      const heartCoords = [
-        // Top curves
-        { week: 15, day: 1, level: 4 }, { week: 16, day: 0, level: 4 }, { week: 17, day: 1, level: 4 },
-        { week: 19, day: 1, level: 4 }, { week: 20, day: 0, level: 4 }, { week: 21, day: 1, level: 4 },
-        // Middle
-        { week: 14, day: 2, level: 3 }, { week: 15, day: 2, level: 4 }, { week: 16, day: 2, level: 4 },
-        { week: 17, day: 2, level: 4 }, { week: 18, day: 2, level: 4 }, { week: 19, day: 2, level: 4 },
-        { week: 20, day: 2, level: 4 }, { week: 21, day: 2, level: 4 }, { week: 22, day: 2, level: 3 },
-        // Bottom point
-        { week: 15, day: 3, level: 3 }, { week: 16, day: 3, level: 4 }, { week: 17, day: 3, level: 4 },
-        { week: 18, day: 3, level: 4 }, { week: 19, day: 3, level: 4 }, { week: 20, day: 3, level: 4 },
-        { week: 21, day: 3, level: 3 },
-        { week: 16, day: 4, level: 3 }, { week: 17, day: 4, level: 4 }, { week: 18, day: 4, level: 4 },
-        { week: 19, day: 4, level: 4 }, { week: 20, day: 4, level: 3 },
-        { week: 17, day: 5, level: 2 }, { week: 18, day: 5, level: 4 }, { week: 19, day: 5, level: 2 },
-        { week: 18, day: 6, level: 3 },
-      ];
-
-      heartCoords.forEach(({ week, day, level }) => {
-        const date = new Date(startDate);
-        date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
-        if (date.getFullYear() === year) {
-          pattern[toLocalDateString(date)] = level;
-        }
-      });
-
-      return pattern;
-    }
+    generator: (year) => coordsToPattern(heartCoords(20), year),
   },
   {
     id: "helloWorld",
     categoryId: "text",
-    generator: (year) => {
-      const pattern: ContributionData = {};
-      const startDate = new Date(year, 0, 1);
-
-      // Simplified "HELLO" pattern
-      const helloCoords = [
-        // H
-        { week: 5, day: 0, level: 4 }, { week: 5, day: 1, level: 4 }, { week: 5, day: 2, level: 4 },
-        { week: 5, day: 3, level: 4 }, { week: 5, day: 4, level: 4 }, { week: 5, day: 5, level: 4 },
-        { week: 5, day: 6, level: 4 }, { week: 6, day: 3, level: 4 }, { week: 7, day: 0, level: 4 },
-        { week: 7, day: 1, level: 4 }, { week: 7, day: 2, level: 4 }, { week: 7, day: 3, level: 4 },
-        { week: 7, day: 4, level: 4 }, { week: 7, day: 5, level: 4 }, { week: 7, day: 6, level: 4 },
-
-        // I
-        { week: 9, day: 0, level: 4 }, { week: 9, day: 1, level: 4 }, { week: 9, day: 2, level: 4 },
-        { week: 9, day: 3, level: 4 }, { week: 9, day: 4, level: 4 }, { week: 9, day: 5, level: 4 },
-        { week: 9, day: 6, level: 4 },
-
-        // Exclamation
-        { week: 11, day: 1, level: 4 }, { week: 11, day: 2, level: 4 }, { week: 11, day: 3, level: 4 },
-        { week: 11, day: 4, level: 4 }, { week: 11, day: 6, level: 4 },
-      ];
-
-      helloCoords.forEach(({ week, day, level }) => {
-        const date = new Date(startDate);
-        date.setDate(date.getDate() + week * 7 + day - startDate.getDay());
-        if (date.getFullYear() === year) {
-          pattern[toLocalDateString(date)] = level;
-        }
-      });
-
-      return pattern;
-    }
+    generator: (year) => coordsToPattern(textCoords("HELLO WORLD!", 4), year),
   },
   {
     id: "mountainRange",
