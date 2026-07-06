@@ -38,7 +38,6 @@
             "copy": "Copiar Script",
             "download": "Descargar Script",
             "copied": "¡Copiado!",
-            "repoUrl": "URL del Repositorio (SSH o HTTPS)",
             "commitMessage": "Mensaje del Commit",
             "summary": "Resumen de Contribuciones para {{year}}",
             "activeDays": "Días activos: {{count}}",
