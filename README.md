@@ -1,5 +1,7 @@
 # GitHub Contribution Graph Designer
 
+**Live: <https://github-commit-drawings.vercel.app/>**
+
 A client-side tool for designing custom patterns on GitHub's contribution graph, then
 exporting a script that recreates them as real, backdated commits.
 
@@ -71,7 +73,9 @@ No test suite is configured yet.
 
 ## Deployment
 
-The app is a static SPA and deploys cleanly to Vercel:
+Deployed on Vercel at <https://github-commit-drawings.vercel.app/>, built from `main`.
+
+The app is a static SPA and deploys cleanly there:
 
 1. Import this repository in Vercel (framework preset: Vite).
 2. Build command `npm run build`, output directory `dist` (both auto-detected).
