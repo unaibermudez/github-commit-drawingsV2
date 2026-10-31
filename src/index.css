@@ -30,6 +30,8 @@
 
     --card: 0 0% 100%;
     --card-foreground: 220 20% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 12%;
     --border: 210 18% 87%;
     --input: 210 18% 87%;
     --muted: 210 14% 96%;
@@ -80,6 +82,8 @@
 
     --card: 221 24% 10%;                /* #101522 */
     --card-foreground: 210 35% 93%;
+    --popover: 221 24% 10%;             /* same as the card */
+    --popover-foreground: 210 35% 93%;
     --border: 220 20% 17%;              /* #1c2534 */
     --input: 220 20% 17%;
     --muted: 220 22% 13%;
