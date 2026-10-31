@@ -74,12 +74,28 @@
             },
             "patterns": {
                 "smiley": {
-                    "name": "Cara Sonriente",
-                    "description": "Un alegre patrón de cara sonriente"
+                    "name": "Caras Sonrientes",
+                    "description": "Tres alegres caras sonrientes seguidas"
                 },
                 "heart": {
-                    "name": "Corazón",
-                    "description": "Muestra cariño con un patrón de corazón"
+                    "name": "Corazones",
+                    "description": "Muestra cariño con tres corazones"
+                },
+                "commit": {
+                    "name": "COMMIT",
+                    "description": "Escribe la palabra del día"
+                },
+                "pineForest": {
+                    "name": "Bosque de Pinos",
+                    "description": "Una hilera de pinos a lo largo del año"
+                },
+                "zigzag": {
+                    "name": "Zigzag",
+                    "description": "Una línea que sube y baja a lo largo de la semana"
+                },
+                "sprintRamp": {
+                    "name": "Rampa de Sprint",
+                    "description": "Días laborables que van subiendo hacia cada entrega quincenal"
                 },
                 "helloWorld": {
                     "name": "Hello World",

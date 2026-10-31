@@ -83,9 +83,60 @@ const HEART_ROWS = [
   "...2...",
 ];
 
-// Both are 7 weeks wide: week 23 centers them on the 53-week grid.
-const smileyCoords = (baseWeek: number) => bitmapCoords(SMILEY_ROWS, baseWeek);
-const heartCoords = (baseWeek: number) => bitmapCoords(HEART_ROWS, baseWeek);
+/** Repeats a bitmap `count` times, `gap` empty weeks apart, centered on the 53-week grid. */
+function repeatedBitmapCoords(rows: string[], count = 3, gap = 3): Coord[] {
+  const width = rows[0].length;
+  const start = Math.floor((53 - (count * width + (count - 1) * gap)) / 2);
+  return Array.from({ length: count }, (_, i) =>
+    bitmapCoords(rows, start + i * (width + gap)),
+  ).flat();
+}
+
+/** A 5x7 pine: "X" takes the tree's level so neighbouring trees can differ. */
+const PINE_ROWS = [
+  "..X..",
+  ".XXX.",
+  ".XXX.",
+  "XXXXX",
+  "XXXXX",
+  "..2..",
+  "..2..",
+];
+
+/** A row of pines, six weeks apart, alternating between two greens. */
+function pineForestCoords(): Coord[] {
+  return Array.from({ length: 8 }, (_, i) =>
+    bitmapCoords(
+      PINE_ROWS.map((row) => row.replace(/X/g, i % 2 === 0 ? "4" : "3")),
+      2 + i * 6,
+    ),
+  ).flat();
+}
+
+/** A line that climbs and falls across the 7 days, with a dimmer cell beside it. */
+function zigzagCoords(): Coord[] {
+  const coords: Coord[] = [];
+  for (let week = 0; week < 52; week++) {
+    const phase = week % 12;
+    const day = phase <= 6 ? phase : 12 - phase;
+    coords.push({ week, day, level: 4 });
+    coords.push({ week, day: day === 0 ? 1 : day - 1, level: 2 });
+  }
+  return coords;
+}
+
+/** Work days that ramp up through a two-week sprint, peaking before the release. */
+function sprintRampCoords(): Coord[] {
+  const ramp = [
+    [1, 2, 2, 2, 3],
+    [2, 3, 3, 4, 4],
+  ];
+  const coords: Coord[] = [];
+  for (let week = 0; week < 52; week++) {
+    ramp[week % 2].forEach((level, i) => coords.push({ week, day: i + 1, level }));
+  }
+  return coords;
+}
 
 /** Tiny 7-row-tall pixel font, just wide enough to spell "HELLO WORLD!" across the grid. */
 const PIXEL_FONT: Record<string, string[]> = {
@@ -96,6 +147,10 @@ const PIXEL_FONT: Record<string, string[]> = {
   W: ["10001", "10001", "10001", "10001", "10101", "11011", "10001"],
   R: ["110", "101", "101", "110", "101", "101", "101"],
   D: ["110", "101", "101", "101", "101", "101", "110"],
+  C: ["011", "100", "100", "100", "100", "100", "011"],
+  M: ["10001", "11011", "10101", "10001", "10001", "10001", "10001"],
+  I: ["111", "010", "010", "010", "010", "010", "111"],
+  T: ["111", "010", "010", "010", "010", "010", "010"],
   "!": ["1", "1", "1", "1", "1", "0", "1"],
   " ": ["0"],
 };
@@ -121,17 +176,37 @@ const PATTERNS: Pattern[] = [
   {
     id: "smiley",
     categoryId: "emoji",
-    generator: (year) => coordsToPattern(smileyCoords(23), year),
+    generator: (year) => coordsToPattern(repeatedBitmapCoords(SMILEY_ROWS), year),
   },
   {
     id: "heart",
     categoryId: "emoji",
-    generator: (year) => coordsToPattern(heartCoords(23), year),
+    generator: (year) => coordsToPattern(repeatedBitmapCoords(HEART_ROWS), year),
   },
   {
     id: "helloWorld",
     categoryId: "text",
     generator: (year) => coordsToPattern(textCoords("HELLO WORLD!", 4), year),
+  },
+  {
+    id: "commit",
+    categoryId: "text",
+    generator: (year) => coordsToPattern(textCoords("COMMIT", 12), year),
+  },
+  {
+    id: "pineForest",
+    categoryId: "nature",
+    generator: (year) => coordsToPattern(pineForestCoords(), year),
+  },
+  {
+    id: "zigzag",
+    categoryId: "geometric",
+    generator: (year) => coordsToPattern(zigzagCoords(), year),
+  },
+  {
+    id: "sprintRamp",
+    categoryId: "professional",
+    generator: (year) => coordsToPattern(sprintRampCoords(), year),
   },
   {
     id: "mountainRange",

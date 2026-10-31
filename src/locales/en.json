@@ -74,12 +74,28 @@
             },
             "patterns": {
                 "smiley": {
-                    "name": "Smiley Face",
-                    "description": "A cheerful smiley face pattern"
+                    "name": "Smiley Faces",
+                    "description": "Three cheerful smiley faces in a row"
                 },
                 "heart": {
-                    "name": "Heart",
-                    "description": "Show some love with a heart pattern"
+                    "name": "Hearts",
+                    "description": "Show some love with three hearts"
+                },
+                "commit": {
+                    "name": "COMMIT",
+                    "description": "Spell out the word of the day"
+                },
+                "pineForest": {
+                    "name": "Pine Forest",
+                    "description": "A row of pine trees across the year"
+                },
+                "zigzag": {
+                    "name": "Zigzag",
+                    "description": "A line that climbs and falls through the week"
+                },
+                "sprintRamp": {
+                    "name": "Sprint Ramp",
+                    "description": "Work days that build up towards each two-week release"
                 },
                 "helloWorld": {
                     "name": "Hello World",
