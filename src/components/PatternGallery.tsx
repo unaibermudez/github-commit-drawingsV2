@@ -42,51 +42,50 @@ function coordsToPattern(coords: Coord[], year: number): ContributionData {
   return pattern;
 }
 
-/** A filled, round smiley face: disc + eyes + smile, built from many small cells so the circle reads as round rather than blocky. */
-function smileyCoords(baseWeek: number): Coord[] {
-  const coords: Coord[] = [];
-  const cx = 3, cy = 3, faceRadius = 3.4;
-
-  for (let x = 0; x <= 6; x++) {
-    for (let y = 0; y <= 6; y++) {
-      if (Math.hypot(x - cx, y - cy) <= faceRadius) {
-        coords.push({ week: baseWeek + x, day: y, level: 2 });
-      }
-    }
-  }
-
-  // Eyes (override the face fill at these two cells)
-  coords.push({ week: baseWeek + 2, day: 2, level: 4 });
-  coords.push({ week: baseWeek + 4, day: 2, level: 4 });
-
-  // Smile — a shallow upward curve below center
-  [[1, 4], [5, 4], [2, 5], [3, 5], [4, 5]].forEach(([x, y]) => {
-    coords.push({ week: baseWeek + x, day: y, level: 4 });
-  });
-
-  return coords;
-}
-
-/** A filled, rounded heart (9 cells wide x 7 tall) instead of the old sparse 3-point outline. */
-function heartCoords(baseWeek: number): Coord[] {
-  const rows = [
-    "011000110",
-    "111101111",
-    "111111111",
-    "111111111",
-    "011111110",
-    "001111100",
-    "000111000",
-  ];
+/**
+ * Turns a bitmap into coords. Each row is a day (0 to 6) and each character a
+ * week: "." is left empty and a digit from 1 to 4 is that contribution level.
+ */
+function bitmapCoords(rows: string[], baseWeek: number): Coord[] {
   const coords: Coord[] = [];
   rows.forEach((row, day) => {
-    const level = day === 0 || day === rows.length - 1 ? 3 : 4;
     for (let x = 0; x < row.length; x++) {
-      if (row[x] === "1") coords.push({ week: baseWeek + x, day, level });
+      const level = Number(row[x]);
+      if (level > 0) coords.push({ week: baseWeek + x, day, level });
     }
   });
   return coords;
 }
+
+/**
+ * A round face in the brightest level, with the eyes and the smile left empty.
+ * Features drawn brighter than the face blurred into it at this size; holes
+ * read as dark features, like a flat emoji.
+ */
+const SMILEY_ROWS = [
+  "..444..",
+  ".44444.",
+  "44.4.44",
+  "4444444",
+  "4.444.4",
+  ".4...4.",
+  "..444..",
+];
+
+/** A 7x7 heart: bright top, a bit dimmer towards the tip so it reads as volume. */
+const HEART_ROWS = [
+  ".44.44.",
+  "4444444",
+  "4444444",
+  "3333333",
+  ".33333.",
+  "..222..",
+  "...2...",
+];
+
+// Both are 7 weeks wide: week 23 centers them on the 53-week grid.
+const smileyCoords = (baseWeek: number) => bitmapCoords(SMILEY_ROWS, baseWeek);
+const heartCoords = (baseWeek: number) => bitmapCoords(HEART_ROWS, baseWeek);
 
 /** Tiny 7-row-tall pixel font, just wide enough to spell "HELLO WORLD!" across the grid. */
 const PIXEL_FONT: Record<string, string[]> = {
@@ -122,12 +121,12 @@ const PATTERNS: Pattern[] = [
   {
     id: "smiley",
     categoryId: "emoji",
-    generator: (year) => coordsToPattern(smileyCoords(20), year),
+    generator: (year) => coordsToPattern(smileyCoords(23), year),
   },
   {
     id: "heart",
     categoryId: "emoji",
-    generator: (year) => coordsToPattern(heartCoords(20), year),
+    generator: (year) => coordsToPattern(heartCoords(23), year),
   },
   {
     id: "helloWorld",
