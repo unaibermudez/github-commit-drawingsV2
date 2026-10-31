@@ -72,6 +72,16 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
     s += `  exit 1\n`;
     s += `fi\n\n`;
 
+    // GitHub only counts a commit on a profile when its author email is linked to the
+    // account, so the commits must carry the user's own git identity.
+    s += `NAME=$(git config user.name)\n`;
+    s += `EMAIL=$(git config user.email)\n`;
+    s += `if [ -z "$NAME" ] || [ -z "$EMAIL" ]; then\n`;
+    s += `  echo "Error: set your git identity first (git config user.name / user.email)."\n`;
+    s += `  echo "The email must be one linked to your GitHub account."\n`;
+    s += `  exit 1\n`;
+    s += `fi\n\n`;
+
     s += `TIMESTAMPS=(${tsArr})\n`;
     s += `CONTENTS=(${contentArr})\n`;
     s += `MSG="${msgEsc}"\n`;
@@ -96,8 +106,8 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
     s += `    echo "$content"\n`;
     s += `    echo "commit refs/heads/main"\n`;
     s += `    echo "mark :$commit"\n`;
-    s += `    echo "author GitHub Contribution Designer <draw@github.local> $ts +0000"\n`;
-    s += `    echo "committer GitHub Contribution Designer <draw@github.local> $ts +0000"\n`;
+    s += `    echo "author $NAME <$EMAIL> $ts +0000"\n`;
+    s += `    echo "committer $NAME <$EMAIL> $ts +0000"\n`;
     s += `    echo "data $mlen"\n`;
     s += `    echo "$MSG"\n`;
     s += `    [ -n "$prev" ] && echo "from :$prev"\n`;
@@ -128,6 +138,17 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
     s += `  exit 1\n`;
     s += `}\n\n`;
 
+    // GitHub only counts a commit on a profile when its author email is linked to the
+    // account, so the commits must carry the user's own git identity. The console
+    // encoding is set to UTF-8 so accents in the name survive `git config`.
+    s += `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n`;
+    s += `$name = git config user.name\n`;
+    s += `$email = git config user.email\n`;
+    s += `if (-not $name -or -not $email) {\n`;
+    s += `  Write-Error "Set your git identity first (git config user.name / user.email). The email must be one linked to your GitHub account."\n`;
+    s += `  exit 1\n`;
+    s += `}\n\n`;
+
     s += `$total = ${total}\n`;
     s += `$count = 0\n`;
     s += `$msg = "${msgEsc}"\n\n`;
@@ -154,8 +175,8 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
       s += `$stream.Append("$content\`n") | Out-Null\n`;
       s += `$stream.Append("commit refs/heads/main\`n") | Out-Null\n`;
       s += `$stream.Append("mark :$commit\`n") | Out-Null\n`;
-      s += `$stream.Append("author GitHub Contribution Designer <draw@github.local> ${c.ts} +0000\`n") | Out-Null\n`;
-      s += `$stream.Append("committer GitHub Contribution Designer <draw@github.local> ${c.ts} +0000\`n") | Out-Null\n`;
+      s += `$stream.Append("author $name <$email> ${c.ts} +0000\`n") | Out-Null\n`;
+      s += `$stream.Append("committer $name <$email> ${c.ts} +0000\`n") | Out-Null\n`;
       s += `$stream.Append("data $mlen\`n") | Out-Null\n`;
       s += `$stream.Append("$msg\`n") | Out-Null\n`;
       s += `if ($prev -ne "") { $stream.Append("from :$prev\`n") | Out-Null }\n`;
@@ -228,7 +249,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
           <span>{t('app.export.title')}</span>
         </CardTitle>
         <div className="mt-3 space-y-2">
-          {(['step1', 'step2', 'step3'] as const).map((step, index) => (
+          {(['step1', 'step2', 'step3', 'step4'] as const).map((step, index) => (
             <div key={step} className="flex gap-3 text-sm">
               <span className="font-mono text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">
                 {String(index + 1).padStart(2, '0')}

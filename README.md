@@ -16,13 +16,16 @@ instead of running `git commit` thousands of times.
 ## How it works
 
 1. **Draw** — click a cell to cycle its contribution level (0–4), or click-and-drag to fill
-   several cells at once. The grid resizes itself to the available width via a `ResizeObserver`,
-   so it never overflows horizontally.
+   several cells at once. On wide screens the grid resizes itself to the available width via a
+   `ResizeObserver`. On phones it keeps large cells and scrolls horizontally: one finger scrolls,
+   a tap paints, and the Draw toggle turns the drag into painting.
 2. **Generate** — once at least one cell is filled, an export panel appears with a Bash script
    (macOS/Linux) and a PowerShell script (Windows), both producing the same result.
 3. **Run** — from the root of an empty private repository, run the script. It streams a
    `git fast-import` payload: one blob + one commit per contribution level per day, chained to
-   the previous commit, with the commit date set to noon UTC on the target day.
+   the previous commit, with the commit date set to noon UTC on the target day. The commits are
+   signed with your `git config user.name` and `user.email`, and the script stops if either is
+   missing: GitHub only counts a commit on your profile when its email is linked to your account.
 4. **Push** — the script prints the exact `git push` command to run when it's done.
 
 ### Why `git fast-import` instead of looping `git commit --date=...`?
