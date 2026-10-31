@@ -20,10 +20,24 @@ const CONTRIBUTION_LEVELS = [
   "contrib-level-4",
 ];
 
-const DAY_LABEL_WIDTH = 36; // px — space reserved for Mon/Wed/Fri labels
-const GAP = 3;              // px between cells
 const MAX_CELL = 20;        // px — don't grow beyond original size
-const MIN_CELL = 8;         // px — minimum usable tap/click target
+const MIN_CELL = 3;         // px — below this the grid is unreadable
+const COMPACT_WIDTH = 640;  // px — below this the grid uses tighter spacing
+
+/**
+ * Cell size, gap and day-label column for a given container width. Narrow
+ * screens get a smaller gap and label column so the whole year fits without
+ * horizontal scroll: the page used to grow past the viewport because cells
+ * could not shrink under 8 px.
+ */
+function gridMetrics(available: number) {
+  const compact = available < COMPACT_WIDTH;
+  const gap = compact ? 1 : 3;
+  const label = compact ? 26 : 36;
+  // 53 cells + 52 gaps + day-label column
+  const computed = (available - label - 52 * gap) / 53;
+  return { gap, label, cell: Math.max(MIN_CELL, Math.min(MAX_CELL, computed)) };
+}
 
 export function ContributionGrid({
   year,
@@ -33,22 +47,37 @@ export function ContributionGrid({
   const { t } = useTranslation();
   const DAYS = t('app.grid.days', { returnObjects: true }) as string[];
   const MONTHS = t('app.grid.months', { returnObjects: true }) as string[];
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragLevel, setDragLevel] = useState<number>(0);
-  const [cellSize, setCellSize] = useState(MAX_CELL);
+  const [metrics, setMetrics] = useState(() => gridMetrics(COMPACT_WIDTH * 2));
+  const { cell: cellSize, gap: GAP, label: DAY_LABEL_WIDTH } = metrics;
+  const isDragging = useRef(false);
+  const dragLevel = useRef(0);
+  const lastPainted = useRef("");
+  const lastPoint = useRef<{ x: number; y: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Dynamically resize cells to fit the container without horizontal scroll
   useEffect(() => {
     if (!containerRef.current) return;
     const observer = new ResizeObserver(([entry]) => {
-      const available = entry.contentRect.width;
-      // 53 cells + 52 gaps + day-label column
-      const computed = (available - DAY_LABEL_WIDTH - 52 * GAP) / 53;
-      setCellSize(Math.max(MIN_CELL, Math.min(MAX_CELL, computed)));
+      setMetrics(gridMetrics(entry.contentRect.width));
     });
     observer.observe(containerRef.current);
     return () => observer.disconnect();
+  }, []);
+
+  // Release the drag wherever the pointer ends up, even outside the grid
+  useEffect(() => {
+    const stop = () => {
+      isDragging.current = false;
+      lastPainted.current = "";
+      lastPoint.current = null;
+    };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
   }, []);
 
   const generateGridData = useCallback(() => {
@@ -83,26 +112,45 @@ export function ContributionGrid({
 
   const gridData = generateGridData();
 
-  const handleMouseDown = (dateString: string) => {
+  // Pointer events cover mouse and touch with the same code. Each cell carries
+  // its date in `data-date`, and while dragging the cell under the pointer is
+  // looked up from the coordinates: touch events keep targeting the cell where
+  // the finger went down, so `onPointerEnter` would never fire on a phone.
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const dateString = (event.target as HTMLElement).dataset.date;
     if (!dateString) return;
-    const currentLevel = contributions[dateString] || 0;
-    const nextLevel = (currentLevel + 1) % 5;
-    setIsDragging(true);
-    setDragLevel(nextLevel);
+    const nextLevel = ((contributions[dateString] || 0) + 1) % 5;
+    isDragging.current = true;
+    dragLevel.current = nextLevel;
+    lastPainted.current = dateString;
+    lastPoint.current = { x: event.clientX, y: event.clientY };
     onContributionChange(dateString, nextLevel);
   };
 
-  const handleMouseEnter = (dateString: string) => {
-    if (isDragging && dateString) {
-      onContributionChange(dateString, dragLevel);
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging.current) return;
+    const from = lastPoint.current ?? { x: event.clientX, y: event.clientY };
+    const to = { x: event.clientX, y: event.clientY };
+    lastPoint.current = to;
+
+    // A fast swipe jumps several cells between two events: sample the line
+    // between them so no cell is skipped.
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / (cellSize / 2)));
+    for (let i = 1; i <= steps; i++) {
+      const x = from.x + ((to.x - from.x) * i) / steps;
+      const y = from.y + ((to.y - from.y) * i) / steps;
+      const dateString = (document.elementFromPoint(x, y) as HTMLElement | null)?.dataset?.date;
+      if (!dateString || dateString === lastPainted.current) continue;
+      lastPainted.current = dateString;
+      onContributionChange(dateString, dragLevel.current);
     }
   };
-
-  const handleMouseUp = () => setIsDragging(false);
 
   // Month label positions based on dynamic cell size
   const monthLabels = [];
   for (let month = 0; month < 12; month++) {
+    // Compact grids are too narrow for twelve labels: every other month
+    if (GAP === 1 && month % 2 === 1) continue;
     const monthStart = new Date(year, month, 1);
     const monthStartDay = monthStart.getDay();
     const weekIndex =
@@ -119,7 +167,7 @@ export function ContributionGrid({
   const stride = cellSize + GAP; // px per week column / per day row
 
   return (
-    <div ref={containerRef} className="w-full" onMouseUp={handleMouseUp}>
+    <div ref={containerRef} className="w-full">
       {/* Month labels */}
       <div className="flex mb-2">
         <div style={{ width: DAY_LABEL_WIDTH, flexShrink: 0 }} />
@@ -127,7 +175,7 @@ export function ContributionGrid({
           {monthLabels.map((item, index) => (
             <div
               key={`${item.month}-${index}`}
-              className="absolute text-[10px] text-muted-foreground leading-none"
+              className="absolute text-[9px] sm:text-[10px] text-muted-foreground leading-none"
               style={{ left: item.weekIndex * stride }}
             >
               {item.month}
@@ -139,7 +187,7 @@ export function ContributionGrid({
       <div className="flex">
         {/* Day labels — only show Mon/Wed/Fri (odd indices) */}
         <div
-          className="flex flex-col text-[10px] text-muted-foreground pr-1.5"
+          className="flex flex-col text-[9px] sm:text-[10px] text-muted-foreground pr-1.5"
           style={{ width: DAY_LABEL_WIDTH, flexShrink: 0 }}
         >
           {DAYS.map((day, index) => (
@@ -154,7 +202,13 @@ export function ContributionGrid({
         </div>
 
         {/* Grid */}
-        <div className="flex" style={{ gap: GAP }}>
+        <div
+          className="flex"
+          // The drag paints cells, so the browser must not scroll the page under the finger
+          style={{ gap: GAP, touchAction: "none" }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+        >
           {gridData.map((week, weekIndex) => (
             <div key={weekIndex} className="flex flex-col" style={{ gap: GAP }}>
               {week.map((cell, dayIndex) => {
@@ -174,13 +228,17 @@ export function ContributionGrid({
                   <div
                     key={`${weekIndex}-${dayIndex}`}
                     className={cn(
-                      "rounded-[2px] cursor-pointer transition-colors duration-100 hover:ring-1 hover:ring-ring",
+                      "cursor-pointer transition-colors duration-100 hover:ring-1 hover:ring-ring",
                       bgColorClass
                     )}
-                    style={{ width: cellSize, height: cellSize, flexShrink: 0 }}
+                    style={{
+                      width: cellSize,
+                      height: cellSize,
+                      flexShrink: 0,
+                      borderRadius: cellSize < 8 ? 1 : 2,
+                    }}
+                    data-date={cell.dateString || undefined}
                     title={cell.date ? t('app.grid.cellTooltip', { date: cell.dateString, count: level }) : ""}
-                    onMouseDown={() => handleMouseDown(cell.dateString)}
-                    onMouseEnter={() => handleMouseEnter(cell.dateString)}
                   />
                 );
               })}
