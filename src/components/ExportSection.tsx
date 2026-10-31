@@ -276,7 +276,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
 
         {/* Script Tabs */}
         <Tabs defaultValue="bash" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid h-auto w-full grid-cols-2">
             <TabsTrigger value="bash">{t('app.export.tabs.bash')}</TabsTrigger>
             <TabsTrigger value="powershell">{t('app.export.tabs.powershell')}</TabsTrigger>
           </TabsList>
@@ -287,7 +287,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
               value={generateBashScript()}
               className="font-mono text-sm min-h-[300px]"
             />
-            <div className="flex space-x-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 onClick={() => copyToClipboard(generateBashScript(), "Bash")}
                 variant="outline"
@@ -318,7 +318,7 @@ export function ExportSection({ contributions, year }: ExportSectionProps) {
               value={generatePowerShellScript()}
               className="font-mono text-sm min-h-[300px]"
             />
-            <div className="flex space-x-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 onClick={() =>
                   copyToClipboard(generatePowerShellScript(), "PowerShell")
