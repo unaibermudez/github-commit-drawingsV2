@@ -1,4 +1,6 @@
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Pencil } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,22 +23,23 @@ const CONTRIBUTION_LEVELS = [
 ];
 
 const MAX_CELL = 20;        // px — don't grow beyond original size
-const MIN_CELL = 3;         // px — below this the grid is unreadable
-const COMPACT_WIDTH = 640;  // px — below this the grid uses tighter spacing
+const MIN_CELL = 8;         // px — minimum usable tap/click target
+const COMPACT_WIDTH = 640;  // px — below this the grid scrolls instead of shrinking
+const COMPACT_CELL = 14;    // px — comfortable cell on a phone
 
 /**
- * Cell size, gap and day-label column for a given container width. Narrow
- * screens get a smaller gap and label column so the whole year fits without
- * horizontal scroll: the page used to grow past the viewport because cells
- * could not shrink under 8 px.
+ * Cell size, gap and day-label column for a given container width. Wide
+ * containers fit the 53 weeks by shrinking the cells. Narrow ones (phones) keep
+ * comfortable cells and let the grid scroll horizontally: fitting a year into
+ * 300 px left cells of about 4 px, too small to see or hit.
  */
 function gridMetrics(available: number) {
-  const compact = available < COMPACT_WIDTH;
-  const gap = compact ? 1 : 3;
-  const label = compact ? 26 : 36;
+  if (available < COMPACT_WIDTH) {
+    return { compact: true, gap: 2, label: 28, cell: COMPACT_CELL };
+  }
   // 53 cells + 52 gaps + day-label column
-  const computed = (available - label - 52 * gap) / 53;
-  return { gap, label, cell: Math.max(MIN_CELL, Math.min(MAX_CELL, computed)) };
+  const computed = (available - 36 - 52 * 3) / 53;
+  return { compact: false, gap: 3, label: 36, cell: Math.max(MIN_CELL, Math.min(MAX_CELL, computed)) };
 }
 
 export function ContributionGrid({
@@ -48,7 +51,10 @@ export function ContributionGrid({
   const DAYS = t('app.grid.days', { returnObjects: true }) as string[];
   const MONTHS = t('app.grid.months', { returnObjects: true }) as string[];
   const [metrics, setMetrics] = useState(() => gridMetrics(COMPACT_WIDTH * 2));
-  const { cell: cellSize, gap: GAP, label: DAY_LABEL_WIDTH } = metrics;
+  const { compact, cell: cellSize, gap: GAP, label: DAY_LABEL_WIDTH } = metrics;
+  // On a phone one finger scrolls the grid by default; draw mode turns the drag into painting
+  const [drawMode, setDrawMode] = useState(false);
+  const pointerType = useRef("mouse");
   const isDragging = useRef(false);
   const dragLevel = useRef(0);
   const lastPainted = useRef("");
@@ -117,6 +123,9 @@ export function ContributionGrid({
   // looked up from the coordinates: touch events keep targeting the cell where
   // the finger went down, so `onPointerEnter` would never fire on a phone.
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    pointerType.current = event.pointerType;
+    // A touch that may become a scroll must not paint: a tap is handled in onClick
+    if (event.pointerType === "touch" && compact && !drawMode) return;
     const dateString = (event.target as HTMLElement).dataset.date;
     if (!dateString) return;
     const nextLevel = ((contributions[dateString] || 0) + 1) % 5;
@@ -125,6 +134,14 @@ export function ContributionGrid({
     lastPainted.current = dateString;
     lastPoint.current = { x: event.clientX, y: event.clientY };
     onContributionChange(dateString, nextLevel);
+  };
+
+  // Browsers drop the click when a touch turns into a scroll, so only real taps get here
+  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (pointerType.current !== "touch" || !compact || drawMode) return;
+    const dateString = (event.target as HTMLElement).dataset.date;
+    if (!dateString) return;
+    onContributionChange(dateString, ((contributions[dateString] || 0) + 1) % 5);
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -149,8 +166,6 @@ export function ContributionGrid({
   // Month label positions based on dynamic cell size
   const monthLabels = [];
   for (let month = 0; month < 12; month++) {
-    // Compact grids are too narrow for twelve labels: every other month
-    if (GAP === 1 && month % 2 === 1) continue;
     const monthStart = new Date(year, month, 1);
     const monthStartDay = monthStart.getDay();
     const weekIndex =
@@ -166,8 +181,12 @@ export function ContributionGrid({
 
   const stride = cellSize + GAP; // px per week column / per day row
 
+  const gridWidth = DAY_LABEL_WIDTH + 53 * cellSize + 52 * GAP;
+
   return (
     <div ref={containerRef} className="w-full">
+      <div className={compact ? "overflow-x-auto pb-2" : undefined}>
+      <div style={compact ? { width: gridWidth } : undefined}>
       {/* Month labels */}
       <div className="flex mb-2">
         <div style={{ width: DAY_LABEL_WIDTH, flexShrink: 0 }} />
@@ -187,7 +206,7 @@ export function ContributionGrid({
       <div className="flex">
         {/* Day labels — only show Mon/Wed/Fri (odd indices) */}
         <div
-          className="flex flex-col text-[9px] sm:text-[10px] text-muted-foreground pr-1.5"
+          className="sticky left-0 z-10 flex flex-col bg-card text-[9px] sm:text-[10px] text-muted-foreground pr-1.5"
           style={{ width: DAY_LABEL_WIDTH, flexShrink: 0 }}
         >
           {DAYS.map((day, index) => (
@@ -204,10 +223,11 @@ export function ContributionGrid({
         {/* Grid */}
         <div
           className="flex"
-          // The drag paints cells, so the browser must not scroll the page under the finger
-          style={{ gap: GAP, touchAction: "none" }}
+          // A drag that paints cells must not also scroll under the finger
+          style={{ gap: GAP, touchAction: compact && !drawMode ? "auto" : "none" }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
+          onClick={handleClick}
         >
           {gridData.map((week, weekIndex) => (
             <div key={weekIndex} className="flex flex-col" style={{ gap: GAP }}>
@@ -247,8 +267,26 @@ export function ContributionGrid({
         </div>
       </div>
 
+      </div>
+      </div>
+
       {/* Legend */}
-      <div className="flex items-center justify-end mt-3 text-[11px] text-muted-foreground gap-1.5">
+      <div className="flex flex-wrap items-center justify-end mt-3 text-[11px] text-muted-foreground gap-x-1.5 gap-y-2">
+        {compact && (
+          <div className="mr-auto flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={drawMode ? "default" : "outline"}
+              aria-pressed={drawMode}
+              onClick={() => setDrawMode((on) => !on)}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              {t('app.grid.drawMode')}
+            </Button>
+            <span>{drawMode ? t('app.grid.drawHintOn') : t('app.grid.drawHintOff')}</span>
+          </div>
+        )}
         <span>{t('app.grid.legendLess')}</span>
         <div className="flex items-center gap-1">
           {CONTRIBUTION_LEVELS.map((level, index) => {
