@@ -24,10 +24,10 @@ This is a **pure client-side SPA** — no backend, no API, no database. All stat
 
 ### State flow
 
-`Index.tsx` owns the primary `contributions` state (a flat array of 0–4 level values). Children receive it as props and call back via setters:
+`Index.tsx` owns the primary `contributions` state (a map from `YYYY-MM-DD` to a 0–4 level) and the Undo history (`src/lib/history.ts`). Every action that replaces the whole drawing or the year goes through `applyChange`, which saves the previous state first; a stroke on the grid saves it once at `onStrokeStart`. Children receive the state as props and call back via setters:
 
 - `ContributionGrid` — renders the interactive grid; mouse down+drag fills cells
-- `ControlPanel` — houses Random, Clear, Select All, and Gallery buttons
+- `ControlPanel` — houses Undo, Random, Clear, Select All, and Gallery buttons
 - `RandomPatternDialog` / `PatternGallery` — modals that produce a new contributions array and pass it up
 - `ExportSection` — visible only when at least one cell has a value; generates bash or PowerShell scripts
 

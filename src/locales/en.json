@@ -29,7 +29,9 @@
             "random": "Random Pattern",
             "clear": "Clear Grid",
             "selectAll": "Select All",
-            "gallery": "Pattern Gallery"
+            "gallery": "Pattern Gallery",
+            "undo": "Undo",
+            "undoHint": "Undo (Ctrl+Z)"
         },
         "export": {
             "title": "Generation Script",

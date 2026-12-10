@@ -29,7 +29,9 @@
             "random": "Patrón Aleatorio",
             "clear": "Limpiar Cuadrícula",
             "selectAll": "Seleccionar Todo",
-            "gallery": "Galería de Patrones"
+            "gallery": "Galería de Patrones",
+            "undo": "Deshacer",
+            "undoHint": "Deshacer (Ctrl+Z)"
         },
         "export": {
             "title": "Script de Generación",

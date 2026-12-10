@@ -12,6 +12,8 @@ interface ContributionGridProps {
   year: number;
   contributions: ContributionData;
   onContributionChange: (date: string, level: number) => void;
+  /** Se llama una vez al empezar cada trazo o toque, antes de pintar: es el punto al que vuelve Deshacer. */
+  onStrokeStart?: () => void;
 }
 
 const CONTRIBUTION_LEVELS = [
@@ -46,6 +48,7 @@ export function ContributionGrid({
   year,
   contributions,
   onContributionChange,
+  onStrokeStart,
 }: Readonly<ContributionGridProps>) {
   const { t } = useTranslation();
   const DAYS = t('app.grid.days', { returnObjects: true }) as string[];
@@ -133,6 +136,7 @@ export function ContributionGrid({
     dragLevel.current = nextLevel;
     lastPainted.current = dateString;
     lastPoint.current = { x: event.clientX, y: event.clientY };
+    onStrokeStart?.();
     onContributionChange(dateString, nextLevel);
   };
 
@@ -141,6 +145,7 @@ export function ContributionGrid({
     if (pointerType.current !== "touch" || !compact || drawMode) return;
     const dateString = (event.target as HTMLElement).dataset.date;
     if (!dateString) return;
+    onStrokeStart?.();
     onContributionChange(dateString, ((contributions[dateString] || 0) + 1) % 5);
   };
 

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { CheckSquare, Menu, Palette, Shuffle, Square } from 'lucide-react';
+import { CheckSquare, Menu, Palette, Shuffle, Square, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface ControlPanelProps {
@@ -8,15 +8,33 @@ interface ControlPanelProps {
   onClearGrid: () => void;
   onSelectAll: () => void;
   onOpenPatternGallery: () => void;
+  onUndo: () => void;
+  canUndo: boolean;
 }
 
-export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll, onOpenPatternGallery }: ControlPanelProps) {
+export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll, onOpenPatternGallery, onUndo, canUndo }: ControlPanelProps) {
   const { t } = useTranslation();
+
+  // Solo icono, para que la fila de controles no se parta en dos líneas en tablet.
+  const undoButton = (
+    <Button
+      onClick={onUndo}
+      disabled={!canUndo}
+      variant="outline"
+      size="icon"
+      aria-label={t('app.controls.undo')}
+      title={t('app.controls.undoHint')}
+    >
+      <Undo2 className="h-4 w-4" />
+    </Button>
+  );
 
   return (
     <>
       {/* Desktop view - show all buttons */}
       <div className="hidden md:flex flex-wrap gap-3">
+        {undoButton}
+
         <Button
           onClick={onGenerateRandom}
           variant="outline"
@@ -54,8 +72,9 @@ export function ControlPanel({ onGenerateRandom, onClearGrid, onSelectAll, onOpe
         </Button>
       </div>
 
-      {/* Mobile view - hamburger menu */}
-      <div className="md:hidden">
+      {/* Mobile view - Deshacer a mano y el resto en el menú */}
+      <div className="md:hidden flex gap-2">
+        {undoButton}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="icon">

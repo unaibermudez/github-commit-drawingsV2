@@ -14,21 +14,57 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { YearSelector } from "@/components/YearSelector";
+import { pushSnapshot, sameSnapshot, type Snapshot } from "@/lib/history";
+import type { ContributionData } from "@/lib/script";
 import { toLocalDateString } from "@/lib/utils";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from 'react-i18next';
-
-interface ContributionData {
-  [key: string]: number;
-}
 
 const Index = () => {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [contributions, setContributions] = useState<ContributionData>({});
+  const [history, setHistory] = useState<Snapshot[]>([]);
   const [isPatternGalleryOpen, setIsPatternGalleryOpen] = useState(false);
   const [isRandomDialogOpen, setIsRandomDialogOpen] = useState(false);
+
+  /** Guarda el estado actual para que Deshacer pueda volver a él. */
+  const remember = useCallback(() => {
+    setHistory((h) => pushSnapshot(h, { year: selectedYear, contributions }));
+  }, [selectedYear, contributions]);
+
+  /** Sustituye el dibujo entero (o el año) y guarda el estado anterior para Deshacer. */
+  const applyChange = useCallback(
+    (next: Snapshot) => {
+      if (sameSnapshot({ year: selectedYear, contributions }, next)) return;
+      remember();
+      setSelectedYear(next.year);
+      setContributions(next.contributions);
+    },
+    [selectedYear, contributions, remember]
+  );
+
+  const undo = useCallback(() => {
+    const previous = history[history.length - 1];
+    if (!previous) return;
+    setHistory(history.slice(0, -1));
+    setSelectedYear(previous.year);
+    setContributions(previous.contributions);
+  }, [history]);
+
+  // Ctrl+Z / Cmd+Z, salvo al escribir en un campo, que tiene su propio deshacer
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.key.toLowerCase() !== "z") return;
+      const target = event.target as HTMLElement;
+      if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      event.preventDefault();
+      undo();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [undo]);
 
   const handleContributionChange = useCallback(
     (date: string, level: number) => {
@@ -76,9 +112,9 @@ const Index = () => {
         }
       }
 
-      setContributions(newContributions);
+      applyChange({ year: selectedYear, contributions: newContributions });
     },
-    [selectedYear]
+    [selectedYear, applyChange]
   );
 
   const openRandomDialog = useCallback(() => {
@@ -86,8 +122,8 @@ const Index = () => {
   }, []);
 
   const clearGrid = useCallback(() => {
-    setContributions({});
-  }, []);
+    applyChange({ year: selectedYear, contributions: {} });
+  }, [selectedYear, applyChange]);
 
   const selectAll = useCallback(() => {
     const newContributions: ContributionData = {};
@@ -103,12 +139,15 @@ const Index = () => {
       newContributions[dateString] = 4;
     }
 
-    setContributions(newContributions);
-  }, [selectedYear]);
+    applyChange({ year: selectedYear, contributions: newContributions });
+  }, [selectedYear, applyChange]);
 
-  const applyPattern = useCallback((pattern: ContributionData) => {
-    setContributions(pattern);
-  }, []);
+  const applyPattern = useCallback(
+    (pattern: ContributionData) => {
+      applyChange({ year: selectedYear, contributions: pattern });
+    },
+    [selectedYear, applyChange]
+  );
 
   return (
     <ThemeProvider defaultTheme="dark">
@@ -174,16 +213,15 @@ const Index = () => {
           <div className="flex justify-between items-center animate-fade-up-delay-1">
             <YearSelector
               selectedYear={selectedYear}
-              onYearChange={(year) => {
-                setSelectedYear(year);
-                setContributions({});
-              }}
+              onYearChange={(year) => applyChange({ year, contributions: {} })}
             />
             <ControlPanel
               onGenerateRandom={openRandomDialog}
               onClearGrid={clearGrid}
               onSelectAll={selectAll}
               onOpenPatternGallery={() => setIsPatternGalleryOpen(true)}
+              onUndo={undo}
+              canUndo={history.length > 0}
             />
           </div>
 
@@ -202,6 +240,7 @@ const Index = () => {
                 year={selectedYear}
                 contributions={contributions}
                 onContributionChange={handleContributionChange}
+                onStrokeStart={remember}
               />
             </CardContent>
           </Card>
