@@ -69,9 +69,13 @@ Other scripts:
 npm run build     # production build to dist/
 npm run preview   # preview the production build locally
 npm run lint       # ESLint
+npm test           # Vitest
 ```
 
-No test suite is configured yet.
+The script generator lives in `src/lib/script.ts`. Its unit tests check the generated text, and
+`script.integration.test.ts` runs the generated Bash and PowerShell scripts against a throwaway
+git repository and checks the commits they leave (dates, message, author). Each shell is skipped
+when it is not installed.
 
 ## Deployment
 

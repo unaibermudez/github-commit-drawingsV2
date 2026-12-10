@@ -9,9 +9,10 @@ npm run dev        # Start dev server on port 9000
 npm run build      # Production build
 npm run lint       # ESLint validation
 npm run preview    # Preview production build locally
+npm test           # Vitest: unit tests plus running the generated scripts in a temp git repo
 ```
 
-No test suite is configured.
+Script generation is pure code in `src/lib/script.ts`; `ExportSection` only renders it. Any change to the generated Bash or PowerShell must keep `src/lib/script.integration.test.ts` green: it executes both scripts for real (skipping a shell that is not installed). On Windows the Bash run takes ~25 s.
 
 ## Architecture
 
