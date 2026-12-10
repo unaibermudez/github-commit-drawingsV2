@@ -78,7 +78,8 @@
                 "text": "Text",
                 "nature": "Nature",
                 "geometric": "Geometric",
-                "professional": "Professional"
+                "professional": "Professional",
+                "retro": "Retro"
             },
             "patterns": {
                 "smiley": {
@@ -96,6 +97,18 @@
                 "pineForest": {
                     "name": "Pine Forest",
                     "description": "A row of pine trees across the year"
+                },
+                "chase": {
+                    "name": "Arcade Chase",
+                    "description": "A ghost chases the chomper as it eats a row of dots"
+                },
+                "invaders": {
+                    "name": "Invaders",
+                    "description": "Three arcade aliens in formation"
+                },
+                "heartbeat": {
+                    "name": "Heartbeat",
+                    "description": "An ECG trace across the year"
                 },
                 "zigzag": {
                     "name": "Zigzag",

@@ -78,7 +78,8 @@
                 "text": "Texto",
                 "nature": "Naturaleza",
                 "geometric": "Geométrico",
-                "professional": "Profesional"
+                "professional": "Profesional",
+                "retro": "Retro"
             },
             "patterns": {
                 "smiley": {
@@ -96,6 +97,18 @@
                 "pineForest": {
                     "name": "Bosque de Pinos",
                     "description": "Una hilera de pinos a lo largo del año"
+                },
+                "chase": {
+                    "name": "Comecocos",
+                    "description": "Un fantasma persigue al comecocos mientras se come los puntos"
+                },
+                "invaders": {
+                    "name": "Invasores",
+                    "description": "Tres marcianos de recreativa en formación"
+                },
+                "heartbeat": {
+                    "name": "Latido",
+                    "description": "Un electrocardiograma a lo largo del año"
                 },
                 "zigzag": {
                     "name": "Zigzag",

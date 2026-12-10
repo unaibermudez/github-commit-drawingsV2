@@ -138,6 +138,59 @@ function sprintRampCoords(): Coord[] {
   return coords;
 }
 
+/** Un comecocos mirando a la derecha, con la boca abierta hasta el centro. */
+const CHOMPER_ROWS = [
+  "..444..",
+  ".44444.",
+  "4444...",
+  "444....",
+  "4444...",
+  ".44444.",
+  "..444..",
+];
+
+/** Un fantasma un nivel más apagado que el comecocos, con los ojos como huecos y el bajo ondulado. */
+const GHOST_ROWS = [
+  "..333..",
+  ".33333.",
+  "33.3.33",
+  "3333333",
+  "3333333",
+  "3333333",
+  "3.3.3.3",
+];
+
+/** El fantasma persigue al comecocos, que va comiéndose una fila de puntos. */
+function chaseCoords(): Coord[] {
+  const dots = Array.from({ length: 9 }, (_, i) => ({ week: 25 + i * 3, day: 3, level: 2 }));
+  return [...bitmapCoords(GHOST_ROWS, 4), ...bitmapCoords(CHOMPER_ROWS, 15), ...dots];
+}
+
+/** Un marciano de recreativa de 11x7: antenas, ojos como huecos y patas. */
+const INVADER_ROWS = [
+  "..4.....4..",
+  "..4444444..",
+  ".44.444.44.",
+  "44444444444",
+  "4.4444444.4",
+  "4.4.....4.4",
+  "...44.44...",
+];
+
+/**
+ * Una pulsación de electrocardiograma de 13 semanas: línea base, onda P, el pico
+ * QRS de arriba abajo y la onda T. Cuatro seguidas llenan el año.
+ */
+const HEARTBEAT_ROWS = [
+  ".....4.......",
+  ".....4.......",
+  "..2..4..33...",
+  "22.2.442..222",
+  "....3.4......",
+  "......4......",
+  "......4......",
+];
+
 /** Tiny 7-row-tall pixel font, just wide enough to spell "HELLO WORLD!" across the grid. */
 const PIXEL_FONT: Record<string, string[]> = {
   H: ["101", "101", "101", "111", "101", "101", "101"],
@@ -194,6 +247,16 @@ const PATTERNS: Pattern[] = [
     generator: (year) => coordsToPattern(textCoords("COMMIT", 12), year),
   },
   {
+    id: "chase",
+    categoryId: "retro",
+    generator: (year) => coordsToPattern(chaseCoords(), year),
+  },
+  {
+    id: "invaders",
+    categoryId: "retro",
+    generator: (year) => coordsToPattern(repeatedBitmapCoords(INVADER_ROWS, 3, 5), year),
+  },
+  {
     id: "pineForest",
     categoryId: "nature",
     generator: (year) => coordsToPattern(pineForestCoords(), year),
@@ -202,6 +265,11 @@ const PATTERNS: Pattern[] = [
     id: "zigzag",
     categoryId: "geometric",
     generator: (year) => coordsToPattern(zigzagCoords(), year),
+  },
+  {
+    id: "heartbeat",
+    categoryId: "geometric",
+    generator: (year) => coordsToPattern(repeatedBitmapCoords(HEARTBEAT_ROWS, 4, 0), year),
   },
   {
     id: "sprintRamp",
