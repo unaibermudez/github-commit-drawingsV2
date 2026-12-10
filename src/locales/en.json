@@ -4,6 +4,8 @@
         "description": "Design your own contribution patterns and generate scripts to create them on GitHub.",
         "instructions": {
             "title": "Instructions:",
+            "show": "Show instructions",
+            "hide": "Hide instructions",
             "step1": "Create an <strong>empty private repository</strong> on GitHub — and in your GitHub <strong>profile settings</strong>, enable <strong>\"Include private contributions on my profile\"</strong>, or the squares won't show up on your graph.",
             "step2": "It is recommended to choose a year where you have <strong>no commits</strong> for a cleaner result.",
             "step3": "Once your pattern is ready, generate the script below. Copy it and run it from the <strong>root of your local repository</strong>. It uses <strong>git fast-import</strong> to bulk-create all backdated commits at once, then reminds you to push to GitHub."

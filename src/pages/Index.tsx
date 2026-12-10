@@ -17,6 +17,7 @@ import { YearSelector } from "@/components/YearSelector";
 import { pushSnapshot, sameSnapshot, type Snapshot } from "@/lib/history";
 import type { ContributionData } from "@/lib/script";
 import { toLocalDateString } from "@/lib/utils";
+import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -28,6 +29,8 @@ const Index = () => {
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [isPatternGalleryOpen, setIsPatternGalleryOpen] = useState(false);
   const [isRandomDialogOpen, setIsRandomDialogOpen] = useState(false);
+  // Solo cuenta en móvil: desde `sm` las instrucciones se ven siempre
+  const [showInstructions, setShowInstructions] = useState(false);
 
   /** Guarda el estado actual para que Deshacer pueda volver a él. */
   const remember = useCallback(() => {
@@ -175,37 +178,51 @@ const Index = () => {
               <h1 className="font-display text-xl font-semibold mb-2 tracking-tight">
                 {t('app.title')}
               </h1>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-5">
+              <p className="text-sm text-muted-foreground leading-relaxed mb-5 max-sm:mb-3">
                 {t('app.description')}
               </p>
 
-              <p className="font-code text-[11px] font-medium text-muted-foreground uppercase tracking-[0.12em] mb-3">
-                {t('app.instructions.title')}
-              </p>
-              <ol className="space-y-2.5">
-                <li className="flex gap-3 text-sm">
-                  <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">01</span>
-                  <span className="text-muted-foreground leading-relaxed">
-                    <Trans i18nKey="app.instructions.step1" components={{ strong: <strong className="text-foreground font-medium" /> }} />
-                  </span>
-                </li>
-                <li className="flex gap-3 text-sm">
-                  <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">02</span>
-                  <span className="text-muted-foreground leading-relaxed">
-                    <Trans i18nKey="app.instructions.step2" components={{ strong: <strong className="text-foreground font-medium" /> }} />
-                  </span>
-                </li>
-                <li className="flex gap-3 text-sm">
-                  <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">03</span>
-                  <span className="text-muted-foreground leading-relaxed">
-                    <Trans i18nKey="app.instructions.step3" components={{ strong: <strong className="text-foreground font-medium" /> }} />
-                  </span>
-                </li>
-              </ol>
+              {/* En móvil los pasos empiezan plegados para llegar al grid sin recorrer una pantalla entera */}
+              <button
+                type="button"
+                className="sm:hidden flex items-center gap-1.5 font-code text-[11px] font-medium text-muted-foreground uppercase tracking-[0.12em]"
+                aria-expanded={showInstructions}
+                aria-controls="instructions"
+                onClick={() => setShowInstructions((open) => !open)}
+              >
+                {t(showInstructions ? 'app.instructions.hide' : 'app.instructions.show')}
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showInstructions ? 'rotate-180' : ''}`} />
+              </button>
 
-              <p className="mt-5 pt-4 border-t border-border text-[11px] text-muted-foreground/60 leading-relaxed">
-                <Trans i18nKey="app.educational" components={{ strong: <strong className="text-muted-foreground/90" /> }} />
-              </p>
+              <div id="instructions" className={`${showInstructions ? 'mt-4' : 'hidden'} sm:block sm:mt-0`}>
+                <p className="font-code text-[11px] font-medium text-muted-foreground uppercase tracking-[0.12em] mb-3">
+                  {t('app.instructions.title')}
+                </p>
+                <ol className="space-y-2.5">
+                  <li className="flex gap-3 text-sm">
+                    <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">01</span>
+                    <span className="text-muted-foreground leading-relaxed">
+                      <Trans i18nKey="app.instructions.step1" components={{ strong: <strong className="text-foreground font-medium" /> }} />
+                    </span>
+                  </li>
+                  <li className="flex gap-3 text-sm">
+                    <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">02</span>
+                    <span className="text-muted-foreground leading-relaxed">
+                      <Trans i18nKey="app.instructions.step2" components={{ strong: <strong className="text-foreground font-medium" /> }} />
+                    </span>
+                  </li>
+                  <li className="flex gap-3 text-sm">
+                    <span className="font-code text-[11px] text-contrib-level-3 mt-[3px] shrink-0 tabular-nums">03</span>
+                    <span className="text-muted-foreground leading-relaxed">
+                      <Trans i18nKey="app.instructions.step3" components={{ strong: <strong className="text-foreground font-medium" /> }} />
+                    </span>
+                  </li>
+                </ol>
+
+                <p className="mt-5 pt-4 border-t border-border text-[11px] text-muted-foreground/60 leading-relaxed">
+                  <Trans i18nKey="app.educational" components={{ strong: <strong className="text-muted-foreground/90" /> }} />
+                </p>
+              </div>
             </div>
           </div>
 
