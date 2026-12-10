@@ -41,9 +41,8 @@ work internally.
 - **Vite** (SWC) + **React 18** + **TypeScript**
 - **Tailwind CSS** + **shadcn-ui** (Radix UI primitives)
 - **i18next** / **react-i18next** — English and Spanish, with browser language detection
-- **next-themes**-style custom `ThemeProvider` — light/dark, persisted to `localStorage`
-- **React Router v6**, **React Query v5** (wired up for future use; the app itself has no
-  network calls — all state is in-memory)
+- A small custom `ThemeProvider`: light/dark, persisted to `localStorage`
+- **React Router v6** (the app itself has no network calls; all state is in-memory)
 
 No backend, no database: everything happens in the browser, and the contribution data never
 leaves the page except as a script you download or copy.

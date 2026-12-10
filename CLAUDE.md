@@ -19,7 +19,7 @@ This is a **pure client-side SPA** — no backend, no API, no database. All stat
 
 **Purpose:** A visual editor for designing GitHub contribution graph patterns. Users draw patterns on a 7×53 grid, then export a bash or PowerShell script that creates git commits on specific dates to reproduce the pattern on GitHub.
 
-**Tech stack:** React 18 + TypeScript, Vite (SWC), Tailwind CSS, shadcn-ui (Radix UI primitives), i18next (en/es), React Router v6, React Query v5, next-themes.
+**Tech stack:** React 18 + TypeScript, Vite (SWC), Tailwind CSS, shadcn-ui (Radix UI primitives), i18next (en/es), React Router v6. Light/dark comes from the custom `src/components/ThemeProvider.tsx`.
 
 ### State flow
 
@@ -44,4 +44,4 @@ All user-visible strings go through i18next. Translation files are `src/locales/
 
 ### Adding shadcn-ui components
 
-Use the shadcn CLI; do not hand-write components into `src/components/ui/`.
+Use the shadcn CLI; do not hand-write components into `src/components/ui/`. Only the components the app imports are kept there (unused ones were removed on 2026-12-10); add new ones with the CLI when needed.
