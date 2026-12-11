@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
+import { buildYearWeeks } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 import { Pencil } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 interface ContributionData {
@@ -89,37 +90,7 @@ export function ContributionGrid({
     };
   }, []);
 
-  const generateGridData = useCallback(() => {
-    const startDate = new Date(year, 0, 1);
-    const endDate = new Date(year, 11, 31);
-    const startDay = startDate.getDay();
-
-    const weeks: Array<Array<{ date: Date | null; dateString: string }>> = [];
-
-    for (let week = 0; week < 53; week++) {
-      const weekData: Array<{ date: Date | null; dateString: string }> = [];
-
-      for (let day = 0; day < 7; day++) {
-        const dayOffset = week * 7 + day - startDay;
-        const currentDate = new Date(year, 0, 1 + dayOffset);
-
-        if (currentDate >= startDate && currentDate <= endDate) {
-          const y = currentDate.getFullYear();
-          const m = String(currentDate.getMonth() + 1).padStart(2, "0");
-          const d = String(currentDate.getDate()).padStart(2, "0");
-          weekData.push({ date: currentDate, dateString: `${y}-${m}-${d}` });
-        } else {
-          weekData.push({ date: null, dateString: "" });
-        }
-      }
-
-      weeks.push(weekData);
-    }
-
-    return weeks;
-  }, [year]);
-
-  const gridData = generateGridData();
+  const gridData = useMemo(() => buildYearWeeks(year), [year]);
 
   // Pointer events cover mouse and touch with the same code. Each cell carries
   // its date in `data-date`, and while dragging the cell under the pointer is
