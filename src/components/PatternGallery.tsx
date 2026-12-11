@@ -2,7 +2,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { PatternPreview } from '@/components/PatternPreview';
 import { toLocalDateString } from '@/lib/utils';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface ContributionData {
@@ -348,6 +350,11 @@ const PATTERNS: Pattern[] = [
 export function PatternGallery({ isOpen, onOpenChange, onSelectPattern, year }: PatternGalleryProps) {
   const { t } = useTranslation();
   const categoryIds = [...new Set(PATTERNS.map(p => p.categoryId))];
+  // Se genera una vez por año: la miniatura y "Aplicar patrón" usan los mismos datos
+  const generated = useMemo(
+    () => PATTERNS.map(pattern => ({ ...pattern, data: pattern.generator(year) })),
+    [year],
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -367,16 +374,20 @@ export function PatternGallery({ isOpen, onOpenChange, onSelectPattern, year }: 
                 <Badge variant="secondary">{PATTERNS.filter(p => p.categoryId === categoryId).length}</Badge>
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {PATTERNS.filter(p => p.categoryId === categoryId).map(pattern => (
-                  <Card key={pattern.id} className="cursor-pointer hover:shadow-md transition-shadow">
+                {generated.filter(p => p.categoryId === categoryId).map(pattern => (
+                  <Card key={pattern.id} className="flex flex-col hover:shadow-md transition-shadow">
                     <CardHeader className="pb-3">
                       <CardTitle className="text-base">{t(`app.gallery.patterns.${pattern.id}.name`)}</CardTitle>
                       <CardDescription>{t(`app.gallery.patterns.${pattern.id}.description`)}</CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    {/* Al fondo de la tarjeta: las miniaturas de una fila quedan a la misma altura aunque una descripción ocupe dos líneas */}
+                    <CardContent className="mt-auto">
+                      <div className="mb-3">
+                        <PatternPreview year={year} contributions={pattern.data} />
+                      </div>
                       <Button
                         onClick={() => {
-                          onSelectPattern(pattern.generator(year));
+                          onSelectPattern(pattern.data);
                           onOpenChange(false);
                         }}
                         className="w-full"
